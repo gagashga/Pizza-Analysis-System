@@ -197,19 +197,19 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 sm:space-y-6">
     <!-- Header -->
-    <div class="flex items-center justify-between border-b border-slate-200 pb-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
       <div>
-        <h2 class="text-lg font-bold text-slate-900 tracking-tight">Управление учетными записями и ролями (RBAC)</h2>
-        <p class="text-xs text-slate-500">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">Управление учетными записями и ролями (RBAC)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
           Администрирование пользователей, назначение уровней доступа (admin, manager, executive, driver) и аудит
         </p>
       </div>
       <button
         type="button"
         @click="showCreateModal = true"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold uppercase tracking-wider transition-colors"
+        class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-semibold uppercase tracking-wider transition-colors shrink-0"
       >
         <UserPlus class="w-3.5 h-3.5" />
         Создать сотрудника
@@ -217,28 +217,28 @@ onMounted(() => {
     </div>
 
     <!-- Alerts -->
-    <div v-if="errorMessage" class="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center justify-between">
+    <div v-if="errorMessage" class="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <AlertCircle class="w-4 h-4 text-rose-600 shrink-0" />
+        <AlertCircle class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
         <span>{{ errorMessage }}</span>
       </div>
-      <button @click="errorMessage = ''" class="text-rose-500 hover:text-rose-700">
+      <button @click="errorMessage = ''" class="text-rose-500 hover:text-rose-700 dark:text-rose-300">
         <X class="w-3.5 h-3.5" />
       </button>
     </div>
 
-    <div v-if="successMessage" class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center justify-between">
+    <div v-if="successMessage" class="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center justify-between">
       <div class="flex items-center gap-2">
-        <CheckCircle class="w-4 h-4 text-emerald-600 shrink-0" />
+        <CheckCircle class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
         <span>{{ successMessage }}</span>
       </div>
-      <button @click="successMessage = ''" class="text-emerald-500 hover:text-emerald-700">
+      <button @click="successMessage = ''" class="text-emerald-500 hover:text-emerald-700 dark:text-emerald-300">
         <X class="w-3.5 h-3.5" />
       </button>
     </div>
 
     <!-- Filter Bar -->
-    <div class="bg-white border border-slate-200 p-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-center">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-center">
       <!-- Search Input -->
       <div class="relative">
         <input
@@ -246,9 +246,9 @@ onMounted(() => {
           @keyup.enter="offset = 0; loadUsers()"
           type="text"
           placeholder="Поиск по логину или ФИО..."
-          class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+          class="w-full pl-8 pr-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
         />
-        <Search class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5" />
+        <Search class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2" />
       </div>
 
       <!-- Role Filter -->
@@ -256,7 +256,7 @@ onMounted(() => {
         <select
           v-model="selectedRole"
           @change="offset = 0; loadUsers()"
-          class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+          class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
         >
           <option value="">Все роли</option>
           <option value="admin">admin (Администратор)</option>
@@ -271,7 +271,7 @@ onMounted(() => {
         <select
           v-model="selectedStatus"
           @change="offset = 0; loadUsers()"
-          class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+          class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
         >
           <option value="">Все статусы</option>
           <option value="true">Только активные</option>
@@ -285,7 +285,7 @@ onMounted(() => {
           type="button"
           @click="offset = 0; loadUsers()"
           :disabled="isLoading"
-          class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
+          class="w-full sm:w-auto justify-center px-3 py-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5"
         >
           <RefreshCw class="w-3 h-3" :class="{ 'animate-spin': isLoading }" />
           <span>Применить</span>
@@ -294,13 +294,13 @@ onMounted(() => {
     </div>
 
     <!-- Users Table -->
-    <div class="bg-white border border-slate-200">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+      <div class="px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
           <Users class="w-4 h-4 text-slate-400" />
           Реестр учетных записей персонала
         </h3>
-        <span class="text-[11px] font-mono text-slate-500">Найдено записей: {{ totalUsers }}</span>
+        <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Найдено записей: {{ totalUsers }}</span>
       </div>
 
       <div class="overflow-x-auto">
@@ -309,51 +309,51 @@ onMounted(() => {
             <tr>
               <th class="w-16">ID</th>
               <th>Логин</th>
-              <th>ФИО</th>
+              <th class="min-w-[140px]">ФИО</th>
               <th>Email</th>
               <th class="w-28">Роль</th>
-              <th class="w-24">Водитель ID</th>
+              <th class="w-24 whitespace-nowrap">Водитель ID</th>
               <th class="w-28">Статус</th>
               <th class="w-40 text-right">Действия</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="u in users" :key="u.id" class="hover:bg-slate-50/70 transition-colors">
-              <td class="font-mono text-xs text-slate-500">#{{ u.id }}</td>
-              <td class="font-medium text-slate-900 font-mono text-xs">{{ u.username }}</td>
-              <td class="text-xs text-slate-700">{{ u.full_name || '—' }}</td>
-              <td class="text-xs text-slate-500 font-mono">{{ u.email || '—' }}</td>
+            <tr v-for="u in users" :key="u.id" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+              <td class="font-mono text-xs text-slate-500 dark:text-slate-400">#{{ u.id }}</td>
+              <td class="font-medium text-slate-900 dark:text-slate-100 font-mono text-xs whitespace-nowrap">{{ u.username }}</td>
+              <td class="text-xs text-slate-700 dark:text-slate-300">{{ u.full_name || '—' }}</td>
+              <td class="text-xs text-slate-500 dark:text-slate-400 font-mono">{{ u.email || '—' }}</td>
               <td>
                 <span
                   class="font-mono text-[10px] uppercase px-1.5 py-0.5 border"
                   :class="{
-                    'border-slate-800 bg-slate-900 text-white': u.role === 'admin',
-                    'border-blue-300 bg-blue-50 text-blue-800': u.role === 'manager',
-                    'border-purple-300 bg-purple-50 text-purple-800': u.role === 'executive',
-                    'border-slate-300 bg-slate-100 text-slate-700': u.role === 'driver',
+                    'border-slate-800 dark:border-slate-600 bg-slate-900 dark:bg-slate-700 text-white': u.role === 'admin',
+                    'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300': u.role === 'manager',
+                    'border-purple-300 dark:border-purple-700 bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300': u.role === 'executive',
+                    'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300': u.role === 'driver',
                   }"
                 >
                   {{ u.role }}
                 </span>
               </td>
-              <td class="font-mono text-xs text-slate-500">
+              <td class="font-mono text-xs text-slate-500 dark:text-slate-400">
                 {{ u.driver_id ? `#${u.driver_id}` : '—' }}
               </td>
-              <td>
+              <td class="whitespace-nowrap">
                 <span
                   class="inline-flex items-center gap-1.5 text-xs font-medium"
-                  :class="u.is_active ? 'text-emerald-700' : 'text-slate-400'"
+                  :class="u.is_active ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-400 dark:text-slate-500'"
                 >
-                  <span class="w-1.5 h-1.5 rounded-full" :class="u.is_active ? 'bg-emerald-500' : 'bg-slate-300'"></span>
+                  <span class="w-1.5 h-1.5 rounded-full" :class="u.is_active ? 'bg-emerald-500' : 'bg-slate-300 dark:bg-slate-600'"></span>
                   {{ u.is_active ? 'Активен' : 'Отключен' }}
                 </span>
               </td>
-              <td class="text-right space-x-1.5">
+              <td class="text-right space-x-1.5 whitespace-nowrap">
                 <button
                   type="button"
                   @click="openEditModal(u)"
                   title="Редактировать учетную запись"
-                  class="text-[11px] font-mono uppercase px-2 py-0.5 border border-slate-300 bg-white hover:bg-slate-100 text-slate-700 transition-colors"
+                  class="text-[11px] font-mono uppercase px-2 py-0.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
                 >
                   Правка
                 </button>
@@ -362,7 +362,9 @@ onMounted(() => {
                   @click="toggleActive(u)"
                   :title="u.is_active ? 'Деактивировать' : 'Активировать'"
                   class="text-[11px] font-mono uppercase px-2 py-0.5 border transition-colors"
-                  :class="u.is_active ? 'border-rose-300 text-rose-700 hover:bg-rose-50' : 'border-emerald-300 text-emerald-700 hover:bg-emerald-50'"
+                  :class="u.is_active
+                    ? 'border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60'
+                    : 'border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60'"
                 >
                   {{ u.is_active ? 'Блок' : 'Вкл' }}
                 </button>
@@ -373,16 +375,16 @@ onMounted(() => {
       </div>
 
       <!-- Pagination Footer -->
-      <div class="px-5 py-3 border-t border-slate-200 bg-slate-50/50 flex items-center justify-between text-xs text-slate-600">
+      <div class="px-4 sm:px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400">
         <div>
-          Показано: <span class="font-mono font-semibold">{{ users.length }}</span> из <span class="font-mono font-semibold">{{ totalUsers }}</span>
+          Показано: <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">{{ users.length }}</span> из <span class="font-mono font-semibold text-slate-800 dark:text-slate-200">{{ totalUsers }}</span>
         </div>
         <div class="flex items-center gap-2">
           <button
             type="button"
             @click="prevPage"
             :disabled="offset === 0"
-            class="px-2 py-1 border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40"
+            class="px-2 py-1 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40"
           >
             <ChevronLeft class="w-3.5 h-3.5" />
           </button>
@@ -393,7 +395,7 @@ onMounted(() => {
             type="button"
             @click="nextPage"
             :disabled="offset + limit >= totalUsers"
-            class="px-2 py-1 border border-slate-300 bg-white hover:bg-slate-100 disabled:opacity-40"
+            class="px-2 py-1 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-40"
           >
             <ChevronRight class="w-3.5 h-3.5" />
           </button>
@@ -404,33 +406,33 @@ onMounted(() => {
     <!-- Create User Modal -->
     <div
       v-if="showCreateModal"
-      class="fixed inset-0 bg-slate-900/40 flex items-center justify-center p-4 z-50"
+      class="fixed inset-0 bg-slate-950/60 flex items-center justify-center p-3 sm:p-4 z-50"
     >
-      <div class="bg-white border border-slate-400 w-full max-w-md p-6 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-900">
+      <div class="bg-white dark:bg-slate-900 border border-slate-400 dark:border-slate-700 w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
             Создание учетной записи сотрудника
           </h3>
-          <button @click="showCreateModal = false" class="text-slate-400 hover:text-slate-700">
+          <button @click="showCreateModal = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
             <X class="w-4 h-4" />
           </button>
         </div>
 
         <form @submit.prevent="createUser" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               Логин (username) *
             </label>
             <input
               v-model="newUsername"
               type="text"
               required
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               Пароль (min 8 символов) *
             </label>
             <input
@@ -438,17 +440,17 @@ onMounted(() => {
               type="password"
               required
               minlength="8"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               Роль доступа *
             </label>
             <select
               v-model="newRole"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             >
               <option value="driver">driver (Курьер)</option>
               <option value="manager">manager (Менеджер смены)</option>
@@ -458,51 +460,51 @@ onMounted(() => {
           </div>
 
           <div v-if="newRole === 'driver'">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               ID записи водителя (driver_id)
             </label>
             <input
               v-model.number="newDriverId"
               type="number"
               placeholder="1 ... 20"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               ФИО сотрудника
             </label>
             <input
               v-model="newFullName"
               type="text"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               Email
             </label>
             <input
               v-model="newEmail"
               type="email"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
               @click="showCreateModal = false"
-              class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600 hover:text-slate-900 border border-slate-200"
+              class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700"
             >
               Отмена
             </button>
             <button
               type="submit"
               :disabled="isCreating"
-              class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50"
+              class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider bg-slate-900 dark:bg-blue-600 text-white hover:bg-slate-800 dark:hover:bg-blue-500 disabled:opacity-50"
             >
               {{ isCreating ? 'Сохранение...' : 'Создать' }}
             </button>
@@ -514,26 +516,26 @@ onMounted(() => {
     <!-- Edit User Modal -->
     <div
       v-if="showEditModal && editingUser"
-      class="fixed inset-0 bg-slate-900/40 flex items-center justify-center p-4 z-50"
+      class="fixed inset-0 bg-slate-950/60 flex items-center justify-center p-3 sm:p-4 z-50"
     >
-      <div class="bg-white border border-slate-400 w-full max-w-md p-6 space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-900">
+      <div class="bg-white dark:bg-slate-900 border border-slate-400 dark:border-slate-700 w-full max-w-md max-h-[90dvh] overflow-y-auto p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-900 dark:text-slate-100">
             Редактирование: {{ editingUser.username }}
           </h3>
-          <button @click="showEditModal = false" class="text-slate-400 hover:text-slate-700">
+          <button @click="showEditModal = false" class="text-slate-400 hover:text-slate-700 dark:hover:text-slate-200">
             <X class="w-4 h-4" />
           </button>
         </div>
 
         <form @submit.prevent="saveEditUser" class="space-y-4">
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               Роль доступа
             </label>
             <select
               v-model="editRole"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             >
               <option value="driver">driver (Курьер)</option>
               <option value="manager">manager (Менеджер)</option>
@@ -543,41 +545,41 @@ onMounted(() => {
           </div>
 
           <div v-if="editRole === 'driver'">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               Привязка к водителю (driver_id)
             </label>
             <input
               v-model.number="editDriverId"
               type="number"
               placeholder="ID записи водителя (null — отвязать)"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               ФИО сотрудника
             </label>
             <input
               v-model="editFullName"
               type="text"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               Email
             </label>
             <input
               v-model="editEmail"
               type="email"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1 flex items-center justify-between">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between gap-2">
               <span>Сбросить пароль</span>
               <span class="text-[10px] text-slate-400 font-normal">Оставьте пустым, чтобы не менять</span>
             </label>
@@ -586,22 +588,22 @@ onMounted(() => {
               type="password"
               minlength="8"
               placeholder="Новый пароль (min 8 символов)"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
 
-          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200">
+          <div class="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
             <button
               type="button"
               @click="showEditModal = false"
-              class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600 hover:text-slate-900 border border-slate-200"
+              class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-700"
             >
               Отмена
             </button>
             <button
               type="submit"
               :disabled="isSavingEdit"
-              class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider bg-slate-900 text-white hover:bg-slate-800 disabled:opacity-50"
+              class="px-4 py-1.5 text-xs font-semibold uppercase tracking-wider bg-slate-900 dark:bg-blue-600 text-white hover:bg-slate-800 dark:hover:bg-blue-500 disabled:opacity-50"
             >
               {{ isSavingEdit ? 'Сохранение...' : 'Сохранить изменения' }}
             </button>

@@ -2,6 +2,7 @@
 import { ref, onMounted, watch } from 'vue'
 import { apiRequest } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
+import { useThemeStore } from '@/stores/theme'
 import type {
   KpiResponse,
   BranchLoadResponse,
@@ -50,6 +51,7 @@ Chart.register(
 )
 
 const authStore = useAuthStore()
+const themeStore = useThemeStore()
 
 // Filter states
 const dateFrom = ref('')
@@ -201,6 +203,12 @@ watch([dateFrom, dateTo], () => {
 })
 
 function renderCharts() {
+  const dark = themeStore.isDark
+  const textColor = dark ? '#94a3b8' : '#475569'
+  const gridColor = dark ? '#1e293b' : '#f1f5f9'
+  const deliveredBarColor = dark ? '#38bdf8' : '#0f172a'
+  const totalOrdersBarColor = dark ? '#475569' : '#94a3b8'
+
   // 1. Render Timeseries Chart
   if (timeseriesCanvas.value && timeseries.value) {
     if (timeseriesChartInstance) {
@@ -237,14 +245,14 @@ function renderCharts() {
             type: 'bar',
             label: 'Доставлено заказов',
             data: deliveredData,
-            backgroundColor: '#0f172a',
+            backgroundColor: deliveredBarColor,
             yAxisID: 'yOrders',
           },
           {
             type: 'bar',
             label: 'Всего заказов',
             data: ordersData,
-            backgroundColor: '#94a3b8',
+            backgroundColor: totalOrdersBarColor,
             yAxisID: 'yOrders',
           },
         ],
@@ -256,6 +264,7 @@ function renderCharts() {
           legend: {
             position: 'top',
             labels: {
+              color: textColor,
               boxWidth: 12,
               font: { family: 'ui-sans-serif, system-ui, sans-serif', size: 11 },
             },
@@ -268,21 +277,21 @@ function renderCharts() {
         scales: {
           x: {
             grid: { display: false },
-            ticks: { font: { size: 10 } },
+            ticks: { color: textColor, font: { size: 10 } },
           },
           yOrders: {
             type: 'linear',
             position: 'left',
-            grid: { color: '#f1f5f9' },
-            ticks: { font: { size: 10 } },
-            title: { display: true, text: 'Заказы (шт)', font: { size: 10 } },
+            grid: { color: gridColor },
+            ticks: { color: textColor, font: { size: 10 } },
+            title: { display: true, text: 'Заказы (шт)', color: textColor, font: { size: 10 } },
           },
           yMinutes: {
             type: 'linear',
             position: 'right',
             grid: { display: false },
-            ticks: { font: { size: 10 } },
-            title: { display: true, text: 'Минуты', font: { size: 10 } },
+            ticks: { color: textColor, font: { size: 10 } },
+            title: { display: true, text: 'Минуты', color: textColor, font: { size: 10 } },
           },
         },
       },
@@ -306,7 +315,7 @@ function renderCharts() {
           {
             label: 'Доля заказов сети (%)',
             data: shares,
-            backgroundColor: '#2563eb',
+            backgroundColor: dark ? '#3b82f6' : '#2563eb',
             borderRadius: 0,
           },
         ],
@@ -325,13 +334,13 @@ function renderCharts() {
         },
         scales: {
           x: {
-            grid: { color: '#f1f5f9' },
-            ticks: { font: { size: 10 } },
-            title: { display: true, text: 'Доля от общего объема, %', font: { size: 10 } },
+            grid: { color: gridColor },
+            ticks: { color: textColor, font: { size: 10 } },
+            title: { display: true, text: 'Доля от общего объема, %', color: textColor, font: { size: 10 } },
           },
           y: {
             grid: { display: false },
-            ticks: { font: { size: 10 } },
+            ticks: { color: textColor, font: { size: 10 } },
           },
         },
       },
@@ -343,48 +352,55 @@ watch([granularity], () => {
   loadDashboardData()
 })
 
+watch(
+  () => themeStore.isDark,
+  () => {
+    renderCharts()
+  }
+)
+
 onMounted(() => {
   loadDashboardData()
 })
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 sm:space-y-6">
     <!-- Filter Action Bar -->
-    <div class="bg-white border border-slate-200 p-5 flex flex-col md:flex-row gap-4 items-end justify-between">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 w-full md:w-3/4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col md:flex-row gap-4 items-stretch md:items-end justify-between">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 w-full md:w-3/4">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1 flex items-center gap-1.5">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
             <Calendar class="w-3.5 h-3.5 text-slate-400" />
             Период от (UTC)
           </label>
           <input
             v-model="dateFrom"
             type="date"
-            class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+            class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1 flex items-center gap-1.5">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
             <Calendar class="w-3.5 h-3.5 text-slate-400" />
             Период до (UTC)
           </label>
           <input
             v-model="dateTo"
             type="date"
-            class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+            class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1 flex items-center gap-1.5">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
             <Store class="w-3.5 h-3.5 text-slate-400" />
             Филиал
           </label>
           <select
             v-model="selectedBranchId"
-            class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+            class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
           >
             <option value="">Вся сеть (Все филиалы)</option>
             <option v-for="b in (branchLoad?.items || [])" :key="b.branch_id" :value="String(b.branch_id)">
@@ -399,7 +415,7 @@ onMounted(() => {
           type="button"
           @click="loadDashboardData"
           :disabled="isLoading"
-          class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors disabled:opacity-50"
+          class="w-full sm:w-auto justify-center px-4 py-2 bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors disabled:opacity-50"
         >
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
           <span>{{ isLoading ? 'Загрузка...' : 'Обновить' }}</span>
@@ -408,154 +424,159 @@ onMounted(() => {
     </div>
 
     <!-- Date Validation Warning -->
-    <div v-if="dateValidationError" class="p-3 bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
+    <div v-if="dateValidationError" class="p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs flex items-center gap-2">
       <span class="font-bold">Ошибка периода:</span>
       <span>{{ dateValidationError }}</span>
     </div>
 
     <!-- Error Alert -->
-    <div v-if="errorMessage" class="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs">
+    <div v-if="errorMessage" class="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs">
       {{ errorMessage }}
     </div>
 
     <!-- KPI Summary Metric Cards (Flat Corporate) -->
-    <div v-if="kpi" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-      <div class="bg-white border border-slate-200 p-5">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
+    <div v-if="kpi" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
           <span class="text-xs font-semibold uppercase tracking-wider">Всего заказов</span>
           <TrendingUp class="w-4 h-4 text-slate-400" />
         </div>
-        <div class="text-2xl font-bold font-mono text-slate-900">
+        <div class="text-2xl font-bold font-mono text-slate-900 dark:text-slate-100">
           {{ kpi.total_orders.toLocaleString('ru-RU') }}
         </div>
-        <div class="text-[11px] text-slate-500 mt-2 flex items-center gap-1 font-mono">
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 flex flex-wrap items-center gap-1 font-mono">
           <span>Доставлено:</span>
-          <span class="text-emerald-700 font-semibold">{{ kpi.delivered }}</span>
+          <span class="text-emerald-700 dark:text-emerald-400 font-semibold">{{ kpi.delivered }}</span>
           <span>/ Отменено:</span>
-          <span class="text-rose-700 font-semibold">{{ kpi.canceled }}</span>
+          <span class="text-rose-700 dark:text-rose-400 font-semibold">{{ kpi.canceled }}</span>
         </div>
       </div>
 
-      <div class="bg-white border border-slate-200 p-5">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
           <span class="text-xs font-semibold uppercase tracking-wider">Ср. время доставки</span>
           <Clock class="w-4 h-4 text-slate-400" />
         </div>
-        <div class="text-2xl font-bold font-mono text-slate-900">
+        <div class="text-2xl font-bold font-mono text-slate-900 dark:text-slate-100">
           {{ kpi.avg_delivery_minutes ? `${kpi.avg_delivery_minutes} мин` : '—' }}
         </div>
-        <div class="text-[11px] text-slate-500 mt-2 font-mono">
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2 font-mono">
           Медиана: {{ kpi.median_delivery_minutes || '—' }} мин
         </div>
       </div>
 
-      <div class="bg-white border border-slate-200 p-5">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
           <span class="text-xs font-semibold uppercase tracking-wider">90-й перцентиль (P90)</span>
           <BarChart3 class="w-4 h-4 text-slate-400" />
         </div>
-        <div class="text-2xl font-bold font-mono text-slate-900">
+        <div class="text-2xl font-bold font-mono text-slate-900 dark:text-slate-100">
           {{ kpi.p90_delivery_minutes ? `${kpi.p90_delivery_minutes} мин` : '—' }}
         </div>
-        <div class="text-[11px] text-slate-500 mt-2">
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
           90% заказов доставляются быстрее
         </div>
       </div>
 
-      <div class="bg-white border border-slate-200 p-5">
-        <div class="flex items-center justify-between text-slate-500 mb-1">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+        <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 mb-1">
           <span class="text-xs font-semibold uppercase tracking-wider">Коэффициент отмен</span>
           <XCircle class="w-4 h-4 text-slate-400" />
         </div>
-        <div class="text-2xl font-bold font-mono" :class="kpi.cancel_rate > 0.08 ? 'text-rose-700' : 'text-slate-900'">
+        <div
+          class="text-2xl font-bold font-mono"
+          :class="kpi.cancel_rate > 0.08 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-900 dark:text-slate-100'"
+        >
           {{ (kpi.cancel_rate * 100).toFixed(1) }}%
         </div>
-        <div class="text-[11px] text-slate-500 mt-2">
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
           Целевой порог: &le; 7.0%
         </div>
       </div>
     </div>
 
     <!-- Charts Section: Two Grid Columns -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
       <!-- 1. Timeseries Analytics Chart (2 columns) -->
-      <div class="lg:col-span-2 bg-white border border-slate-200 p-5 flex flex-col justify-between">
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3 mb-4">
+      <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
           <div>
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
               Динамика заказов и времени доставки
             </h3>
-            <p class="text-[11px] text-slate-500">Временной ряд агрегированных показателей</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Временной ряд агрегированных показателей</p>
           </div>
 
           <!-- Granularity buttons -->
-          <div class="flex items-center gap-1 border border-slate-200 p-0.5 bg-slate-50">
+          <div class="flex items-center gap-1 border border-slate-200 dark:border-slate-700 p-0.5 bg-slate-50 dark:bg-slate-800 self-start sm:self-auto">
             <button
               type="button"
               @click="granularity = 'hour'"
-              class="px-2 py-0.5 text-[10px] font-mono uppercase font-semibold transition-colors"
-              :class="granularity === 'hour' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200'"
+              class="px-2.5 py-1 text-[10px] font-mono uppercase font-semibold transition-colors"
+              :class="granularity === 'hour' ? 'bg-slate-900 dark:bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
             >
               Час
             </button>
             <button
               type="button"
               @click="granularity = 'day'"
-              class="px-2 py-0.5 text-[10px] font-mono uppercase font-semibold transition-colors"
-              :class="granularity === 'day' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200'"
+              class="px-2.5 py-1 text-[10px] font-mono uppercase font-semibold transition-colors"
+              :class="granularity === 'day' ? 'bg-slate-900 dark:bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
             >
               День
             </button>
             <button
               type="button"
               @click="granularity = 'week'"
-              class="px-2 py-0.5 text-[10px] font-mono uppercase font-semibold transition-colors"
-              :class="granularity === 'week' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-200'"
+              class="px-2.5 py-1 text-[10px] font-mono uppercase font-semibold transition-colors"
+              :class="granularity === 'week' ? 'bg-slate-900 dark:bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'"
             >
               Неделя
             </button>
           </div>
         </div>
 
-        <div class="h-72 w-full">
+        <div class="h-60 sm:h-72 w-full">
           <canvas ref="timeseriesCanvas"></canvas>
         </div>
       </div>
 
       <!-- 2. Branch Load Breakdown Chart (1 column) -->
-      <div class="bg-white border border-slate-200 p-5 flex flex-col justify-between">
-        <div class="border-b border-slate-200 pb-3 mb-4">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 flex flex-col justify-between">
+        <div class="border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
             Распределение спроса по филиалам
           </h3>
-          <p class="text-[11px] text-slate-500">Доля каждого филиала в общем потоке (%)</p>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">Доля каждого филиала в общем потоке (%)</p>
         </div>
 
-        <div class="h-72 w-full">
+        <div class="h-60 sm:h-72 w-full">
           <canvas ref="branchChartCanvas"></canvas>
         </div>
       </div>
     </div>
 
     <!-- Branch Detailed Table (with Deviation and Queue modification) -->
-    <div class="bg-white border border-slate-200">
-      <div v-if="queueNotice" class="px-5 py-2.5 text-xs border-b flex items-center justify-between"
-        :class="queueNotice.isError ? 'bg-rose-50 text-rose-800 border-rose-200' : 'bg-emerald-50 text-emerald-800 border-emerald-200'"
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+      <div v-if="queueNotice" class="px-4 sm:px-5 py-2.5 text-xs border-b flex items-center justify-between"
+        :class="queueNotice.isError
+          ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-200 border-rose-200 dark:border-rose-800'
+          : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-200 border-emerald-200 dark:border-emerald-800'"
       >
         <span>{{ queueNotice.message }}</span>
         <button type="button" @click="queueNotice = null" class="text-xs font-bold hover:opacity-75">✕</button>
       </div>
 
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+      <div class="px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
         <div>
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
             Детализация нагрузки филиалов и оперативные очереди
           </h3>
-          <p class="text-[11px] text-slate-500 mt-0.5">
-            Средняя нагрузка на точку: <span class="font-mono font-bold text-slate-800">{{ branchLoad?.mean_orders || 0 }}</span> заказов
+          <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            Средняя нагрузка на точку: <span class="font-mono font-bold text-slate-800 dark:text-slate-100">{{ branchLoad?.mean_orders || 0 }}</span> заказов
           </p>
         </div>
-        <span class="text-[11px] font-mono text-slate-500">Точек в анализе: {{ branchLoad?.items.length || 0 }}</span>
+        <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Точек в анализе: {{ branchLoad?.items.length || 0 }}</span>
       </div>
 
       <div class="overflow-x-auto">
@@ -563,43 +584,43 @@ onMounted(() => {
           <thead>
             <tr>
               <th class="w-14">ID</th>
-              <th>Филиал</th>
-              <th class="w-24">Заказы</th>
-              <th class="w-24">Доля сети</th>
-              <th class="w-28">Ср. доставка</th>
-              <th class="w-32">Отклонение</th>
-              <th class="w-24">Отмены</th>
-              <th class="w-36 text-right">Текущая очередь</th>
+              <th class="min-w-[160px]">Филиал</th>
+              <th class="w-24 whitespace-nowrap">Заказы</th>
+              <th class="w-24 whitespace-nowrap">Доля сети</th>
+              <th class="w-28 whitespace-nowrap">Ср. доставка</th>
+              <th class="w-32 whitespace-nowrap">Отклонение</th>
+              <th class="w-24 whitespace-nowrap">Отмены</th>
+              <th class="w-36 text-right whitespace-nowrap">Текущая очередь</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="b in (branchLoad?.items || [])" :key="b.branch_id" class="hover:bg-slate-50/70 transition-colors">
-              <td class="font-mono text-xs text-slate-500">#{{ b.branch_id }}</td>
-              <td class="font-medium text-slate-900 text-xs">{{ b.branch_name || `Филиал #${b.branch_id}` }}</td>
-              <td class="font-mono text-xs font-semibold text-slate-800">{{ b.orders }}</td>
+            <tr v-for="b in (branchLoad?.items || [])" :key="b.branch_id" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+              <td class="font-mono text-xs text-slate-500 dark:text-slate-400">#{{ b.branch_id }}</td>
+              <td class="font-medium text-slate-900 dark:text-slate-100 text-xs">{{ b.branch_name || `Филиал #${b.branch_id}` }}</td>
+              <td class="font-mono text-xs font-semibold text-slate-800 dark:text-slate-100">{{ b.orders }}</td>
               <td>
-                <span class="font-mono text-xs text-slate-600">{{ b.share_pct }}%</span>
+                <span class="font-mono text-xs text-slate-600 dark:text-slate-300">{{ b.share_pct }}%</span>
               </td>
-              <td class="font-mono text-xs text-slate-600">
+              <td class="font-mono text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                 {{ b.avg_delivery_minutes ? `${b.avg_delivery_minutes} мин` : '—' }}
               </td>
               <td>
-                <div class="flex items-center gap-1 font-mono text-xs"
-                  :class="b.deviation_from_mean > 0 ? 'text-amber-700' : 'text-slate-500'"
+                <div class="flex items-center gap-1 font-mono text-xs whitespace-nowrap"
+                  :class="b.deviation_from_mean > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'"
                 >
-                  <ArrowUpRight v-if="b.deviation_from_mean > 0" class="w-3.5 h-3.5 text-amber-600" />
+                  <ArrowUpRight v-if="b.deviation_from_mean > 0" class="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                   <ArrowDownRight v-else-if="b.deviation_from_mean < 0" class="w-3.5 h-3.5 text-slate-400" />
                   <Minus v-else class="w-3.5 h-3.5 text-slate-400" />
                   <span>{{ b.deviation_from_mean > 0 ? `+${b.deviation_from_mean}` : b.deviation_from_mean }}</span>
-                  <span v-if="b.deviation_pct !== null" class="text-[10px] text-slate-400">({{ b.deviation_pct }}%)</span>
+                  <span v-if="b.deviation_pct !== null" class="text-[10px] text-slate-400 dark:text-slate-500">({{ b.deviation_pct }}%)</span>
                 </div>
               </td>
               <td>
-                <span class="font-mono text-xs" :class="b.canceled > 10 ? 'text-rose-700' : 'text-slate-600'">
+                <span class="font-mono text-xs whitespace-nowrap" :class="b.canceled > 10 ? 'text-rose-700 dark:text-rose-400' : 'text-slate-600 dark:text-slate-300'">
                   {{ b.canceled }} ({{ (b.cancel_rate * 100).toFixed(1) }}%)
                 </span>
               </td>
-              <td class="text-right">
+              <td class="text-right whitespace-nowrap">
                 <div class="inline-flex items-center gap-1.5" v-if="authStore.isAdmin || authStore.isManager">
                   <input
                     type="number"
@@ -607,11 +628,11 @@ onMounted(() => {
                     max="50"
                     :value="allBranches.find(item => item.id === b.branch_id)?.current_queue ?? 0"
                     @change="(e) => updateBranchQueue(b.branch_id, Number((e.target as HTMLInputElement).value))"
-                    class="w-14 px-1.5 py-0.5 text-xs font-mono text-right bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+                    class="w-14 px-1.5 py-0.5 text-xs font-mono text-right bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
                   />
                   <span class="text-[10px] uppercase font-mono text-slate-400">заказов</span>
                 </div>
-                <div v-else class="font-mono text-xs text-slate-600">
+                <div v-else class="font-mono text-xs text-slate-600 dark:text-slate-300">
                   {{ allBranches.find(item => item.id === b.branch_id)?.current_queue ?? 0 }}
                 </div>
               </td>

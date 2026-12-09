@@ -181,22 +181,22 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 sm:space-y-6">
     <!-- Header -->
-    <div class="border-b border-slate-200 pb-4 flex items-center justify-between">
+    <div class="border-b border-slate-200 dark:border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h2 class="text-lg font-bold text-slate-900 tracking-tight">Управление дорожным графом и весами пробок</h2>
-        <p class="text-xs text-slate-500">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">Управление дорожным графом и весами пробок</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
           Сведения о графе дорог Нижнего Новгорода в памяти, hot-swap весов пробок и перезагрузка без простоя
         </p>
       </div>
 
-      <div class="flex items-center gap-2">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 shrink-0">
         <button
           type="button"
           @click="loadGraphInfo"
           :disabled="isLoading"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border border-slate-300 hover:border-slate-800 text-slate-700 text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
+          class="justify-center inline-flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-slate-800 dark:hover:border-slate-500 text-slate-700 dark:text-slate-200 text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
         >
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
           Обновить статус
@@ -206,7 +206,7 @@ onMounted(() => {
           type="button"
           @click="reloadGraph"
           :disabled="isReloading"
-          class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
+          class="justify-center inline-flex items-center gap-1.5 px-3 py-1.5 bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-semibold uppercase tracking-wider transition-colors disabled:opacity-50"
         >
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isReloading }" />
           Перезагрузить из диска
@@ -215,29 +215,29 @@ onMounted(() => {
     </div>
 
     <!-- Alerts -->
-    <div v-if="errorMessage" class="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-      <AlertCircle class="w-4 h-4 text-rose-600 shrink-0" />
+    <div v-if="errorMessage" class="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2">
+      <AlertCircle class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
       <span>{{ errorMessage }}</span>
     </div>
 
-    <div v-if="successMessage" class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-      <CheckCircle class="w-4 h-4 text-emerald-600 shrink-0" />
+    <div v-if="successMessage" class="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2">
+      <CheckCircle class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
       <span>{{ successMessage }}</span>
     </div>
 
     <!-- Graph State Overview Grid -->
-    <div v-if="graphInfo" class="grid grid-cols-1 md:grid-cols-4 gap-4">
-      <div class="bg-white border border-slate-200 p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1 flex items-center justify-between">
+    <div v-if="graphInfo" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center justify-between">
           <span>Статус памяти</span>
           <Network class="w-4 h-4 text-slate-400" />
         </div>
         <div class="text-xl font-bold font-mono flex items-center gap-2"
           :class="{
-            'text-emerald-700': graphInfo.status === 'ready',
-            'text-amber-700': graphInfo.status === 'loading',
-            'text-rose-700': graphInfo.status === 'failed',
-            'text-slate-500': graphInfo.status === 'not_loaded',
+            'text-emerald-700 dark:text-emerald-400': graphInfo.status === 'ready',
+            'text-amber-700 dark:text-amber-400': graphInfo.status === 'loading',
+            'text-rose-700 dark:text-rose-400': graphInfo.status === 'failed',
+            'text-slate-500 dark:text-slate-400': graphInfo.status === 'not_loaded',
           }"
         >
           <span class="w-2 h-2 rounded-full"
@@ -250,75 +250,75 @@ onMounted(() => {
           ></span>
           {{ graphInfo.status }}
         </div>
-        <div class="text-[11px] text-slate-500 font-mono mt-2 truncate">
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono mt-2 truncate">
           Версия снимка: v{{ graphInfo.version || 0 }}
         </div>
       </div>
 
-      <div class="bg-white border border-slate-200 p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1 flex items-center justify-between">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center justify-between">
           <span>Узлы (Nodes)</span>
           <MapPin class="w-4 h-4 text-slate-400" />
         </div>
-        <div class="text-2xl font-bold font-mono text-slate-900">
+        <div class="text-2xl font-bold font-mono text-slate-900 dark:text-slate-100">
           {{ graphInfo.nodes?.toLocaleString('ru-RU') || '—' }}
         </div>
-        <div class="text-[11px] text-slate-500 mt-2">
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
           Перекрестки дорожной сети
         </div>
       </div>
 
-      <div class="bg-white border border-slate-200 p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1 flex items-center justify-between">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center justify-between">
           <span>Рёбра (Edges)</span>
           <Layers class="w-4 h-4 text-slate-400" />
         </div>
-        <div class="text-2xl font-bold font-mono text-slate-900">
+        <div class="text-2xl font-bold font-mono text-slate-900 dark:text-slate-100">
           {{ graphInfo.edges?.toLocaleString('ru-RU') || '—' }}
         </div>
-        <div class="text-[11px] text-slate-500 mt-2">
+        <div class="text-[11px] text-slate-500 dark:text-slate-400 mt-2">
           Ориентированные отрезки дорог
         </div>
       </div>
 
-      <div class="bg-white border border-slate-200 p-5">
-        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1 flex items-center justify-between">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5">
+        <div class="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-1 flex items-center justify-between">
           <span>Файл на диске</span>
           <HardDrive class="w-4 h-4 text-slate-400" />
         </div>
-        <div class="text-xs font-bold font-mono text-slate-800 mt-1 truncate">
+        <div class="text-xs font-bold font-mono text-slate-800 dark:text-slate-100 mt-1 truncate">
           {{ graphInfo.file_size_bytes ? `${(graphInfo.file_size_bytes / (1024 * 1024)).toFixed(1)} МБ` : '0 МБ' }}
         </div>
-        <div class="text-[11px] text-slate-400 font-mono mt-2 truncate" :title="graphInfo.graph_path">
+        <div class="text-[11px] text-slate-400 dark:text-slate-500 font-mono mt-2 truncate" :title="graphInfo.graph_path">
           {{ graphInfo.graph_path }}
         </div>
       </div>
     </div>
 
     <!-- Bounding Box & Details -->
-    <div v-if="graphInfo?.bbox" class="bg-white border border-slate-200 p-4 text-xs font-mono text-slate-600 flex items-center justify-between">
-      <div class="flex items-center gap-6">
+    <div v-if="graphInfo?.bbox" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 text-xs font-mono text-slate-600 dark:text-slate-300 flex flex-col lg:flex-row lg:items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-x-6 gap-y-1">
         <span>Гео-охват (BBox):</span>
         <span>Широта: [{{ graphInfo.bbox.min_lat.toFixed(4) }} … {{ graphInfo.bbox.max_lat.toFixed(4) }}]</span>
         <span>Долгота: [{{ graphInfo.bbox.min_lon.toFixed(4) }} … {{ graphInfo.bbox.max_lon.toFixed(4) }}]</span>
       </div>
       <div>
-        Кэш узлов филиалов: <span class="font-bold text-slate-900">{{ graphInfo.branch_nodes_cached || 0 }}</span>
+        Кэш узлов филиалов: <span class="font-bold text-slate-900 dark:text-slate-100">{{ graphInfo.branch_nodes_cached || 0 }}</span>
       </div>
     </div>
 
     <!-- Two Action Cards: 1. Weights Upload, 2. New Graph Upload -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
       <!-- 1. Weights / Congestion Form -->
-      <div class="bg-white border border-slate-200 p-6 space-y-4 flex flex-col justify-between">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4 flex flex-col justify-between">
         <div>
-          <div class="border-b border-slate-200 pb-3 mb-4">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
               <FileSpreadsheet class="w-4 h-4 text-slate-400" />
               1. Загрузка весов пробок (CSV / JSON)
             </h3>
-            <p class="text-xs text-slate-500 mt-1">
-              Колонки: <code class="font-mono bg-slate-100 px-1 py-0.5 border">u, v, [key], multiplier, [travel_time]</code>. Множитель применяется к базовому времени.
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Колонки: <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">u, v, [key], multiplier, [travel_time]</code>. Множитель применяется к базовому времени.
             </p>
           </div>
 
@@ -328,14 +328,14 @@ onMounted(() => {
               type="file"
               accept=".csv,.json"
               @change="handleWeightsUpload"
-              class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:border file:border-slate-300 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:bg-slate-100 hover:file:bg-slate-200 file:text-slate-800 cursor-pointer"
+              class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-2 file:px-4 file:border file:border-slate-300 dark:file:border-slate-700 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:bg-slate-100 dark:file:bg-slate-800 hover:file:bg-slate-200 dark:hover:file:bg-slate-700 file:text-slate-800 dark:file:text-slate-100 cursor-pointer"
             />
-            <div class="flex items-center justify-between">
-              <span class="text-[11px] text-slate-400">Лимит файла: {{ graphInfo?.upload_max_mb || 100 }} МБ</span>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-400 dark:text-slate-500">Лимит файла: {{ graphInfo?.upload_max_mb || 100 }} МБ</span>
               <button
                 type="button"
                 @click="downloadSampleCsv"
-                class="text-xs font-mono text-slate-700 hover:text-slate-900 inline-flex items-center gap-1 underline"
+                class="text-xs font-mono text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white inline-flex items-center gap-1 underline"
               >
                 <Download class="w-3 h-3" />
                 Пример jam.csv
@@ -345,12 +345,12 @@ onMounted(() => {
         </div>
 
         <!-- Weights Upload Feedback -->
-        <div v-if="weightsResult" class="p-4 bg-slate-50 border border-slate-200 text-xs font-mono space-y-1">
-          <div class="font-bold text-slate-900 mb-1">Результат обработки {{ weightsResult.filename }}:</div>
+        <div v-if="weightsResult" class="p-4 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 text-xs font-mono space-y-1 text-slate-700 dark:text-slate-200">
+          <div class="font-bold text-slate-900 dark:text-slate-100 mb-1">Результат обработки {{ weightsResult.filename }}:</div>
           <div>Всего строк: {{ weightsResult.rows_total }}</div>
-          <div class="text-emerald-700">Применено: {{ weightsResult.rows_applied }} (обновлено рёбер: {{ weightsResult.edges_updated }})</div>
-          <div :class="weightsResult.rows_skipped > 0 ? 'text-amber-700' : 'text-slate-500'">Пропущено строк: {{ weightsResult.rows_skipped }}</div>
-          <div v-if="weightsResult.errors && weightsResult.errors.length > 0" class="mt-2 text-rose-700 max-h-24 overflow-y-auto">
+          <div class="text-emerald-700 dark:text-emerald-400">Применено: {{ weightsResult.rows_applied }} (обновлено рёбер: {{ weightsResult.edges_updated }})</div>
+          <div :class="weightsResult.rows_skipped > 0 ? 'text-amber-700 dark:text-amber-400' : 'text-slate-500 dark:text-slate-400'">Пропущено строк: {{ weightsResult.rows_skipped }}</div>
+          <div v-if="weightsResult.errors && weightsResult.errors.length > 0" class="mt-2 text-rose-700 dark:text-rose-400 max-h-24 overflow-y-auto">
             Ошибки:
             <ul class="list-disc pl-4 text-[11px]">
               <li v-for="(err, idx) in weightsResult.errors.slice(0, 5)" :key="idx">{{ err }}</li>
@@ -360,15 +360,15 @@ onMounted(() => {
       </div>
 
       <!-- 2. Full Graph Upload Form -->
-      <div class="bg-white border border-slate-200 p-6 space-y-4 flex flex-col justify-between">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-4 flex flex-col justify-between">
         <div>
-          <div class="border-b border-slate-200 pb-3 mb-4">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+          <div class="border-b border-slate-200 dark:border-slate-800 pb-3 mb-4">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
               <Upload class="w-4 h-4 text-slate-400" />
               2. Загрузка новой структуры графа (GraphML / JSON)
             </h3>
-            <p class="text-xs text-slate-500 mt-1">
-              Форматы: GraphML (<code class="font-mono bg-slate-100 px-1 py-0.5 border">ox.save_graphml</code>) или JSON node-link.
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              Форматы: GraphML (<code class="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">ox.save_graphml</code>) или JSON node-link.
               Pickle не принимается в целях безопасности.
             </p>
           </div>
@@ -379,15 +379,15 @@ onMounted(() => {
               type="file"
               accept=".graphml,.xml,.json"
               @change="handleGraphUpload"
-              class="w-full text-xs file:mr-3 file:py-2 file:px-4 file:border file:border-slate-300 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:bg-slate-100 hover:file:bg-slate-200 file:text-slate-800 cursor-pointer"
+              class="w-full text-xs text-slate-600 dark:text-slate-300 file:mr-3 file:py-2 file:px-4 file:border file:border-slate-300 dark:file:border-slate-700 file:text-xs file:font-semibold file:uppercase file:tracking-wider file:bg-slate-100 dark:file:bg-slate-800 hover:file:bg-slate-200 dark:hover:file:bg-slate-700 file:text-slate-800 dark:file:text-slate-100 cursor-pointer"
             />
-            <div class="text-[11px] text-slate-400">
+            <div class="text-[11px] text-slate-400 dark:text-slate-500">
               Валидация: обязательны координаты x/y у узлов и travel_time > 0 у рёбер
             </div>
           </div>
         </div>
 
-        <div v-if="uploadGraphResult" class="p-4 bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 font-mono">
+        <div v-if="uploadGraphResult" class="p-4 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-200 font-mono">
           {{ uploadGraphResult }}
         </div>
       </div>

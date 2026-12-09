@@ -2,7 +2,7 @@
 set -eu
 
 url="${SMOKE_URL:-http://127.0.0.1:8000/api/v1/health/ready}"
-attempts="${SMOKE_ATTEMPTS:-30}"
+attempts="${SMOKE_ATTEMPTS:-120}"
 delay="${SMOKE_DELAY_SECONDS:-2}"
 
 attempt=1

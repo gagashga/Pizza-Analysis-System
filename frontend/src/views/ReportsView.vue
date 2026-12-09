@@ -343,112 +343,112 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 sm:space-y-6">
     <!-- Header -->
-    <div class="border-b border-slate-200 pb-4 flex items-center justify-between">
+    <div class="border-b border-slate-200 dark:border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h2 class="text-lg font-bold text-slate-900 tracking-tight">Генератор и конструктор аналитических отчетов</h2>
-        <p class="text-xs text-slate-500">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">Генератор и конструктор аналитических отчетов</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
           Формирование отчетов по шаблонам сети, гибкий конструктор метрик и выгрузка в формате CSV (Excel RU / RFC 4180)
         </p>
       </div>
 
       <!-- Mode Selector Tabs -->
-      <div class="flex items-center gap-1 border border-slate-300 bg-white p-1">
+      <div class="flex items-center gap-1 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 p-1 w-full sm:w-auto shrink-0">
         <button
           type="button"
           @click="activeTab = 'templates'"
-          class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
-          :class="activeTab === 'templates' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
+          class="flex-1 sm:flex-initial justify-center px-3 py-1.5 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+          :class="activeTab === 'templates' ? 'bg-slate-900 dark:bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'"
         >
-          <FileSpreadsheet class="w-3.5 h-3.5" />
+          <FileSpreadsheet class="w-3.5 h-3.5 shrink-0" />
           <span>Шаблоны отчетов</span>
         </button>
         <button
           type="button"
           @click="activeTab = 'builder'"
-          class="px-3 py-1.5 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
-          :class="activeTab === 'builder' ? 'bg-slate-900 text-white' : 'text-slate-600 hover:bg-slate-100'"
+          class="flex-1 sm:flex-initial justify-center px-3 py-1.5 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors"
+          :class="activeTab === 'builder' ? 'bg-slate-900 dark:bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'"
         >
-          <Sliders class="w-3.5 h-3.5" />
+          <Sliders class="w-3.5 h-3.5 shrink-0" />
           <span>Конструктор (Ad-hoc)</span>
         </button>
       </div>
     </div>
 
     <!-- Alerts -->
-    <div v-if="dateValidationError" class="p-3 bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
-      <AlertCircle class="w-4 h-4 text-amber-600 shrink-0" />
+    <div v-if="dateValidationError" class="p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs flex items-center gap-2">
+      <AlertCircle class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
       <div>
         <span class="font-bold">Ошибка периода: </span>
         <span>{{ dateValidationError }}</span>
       </div>
     </div>
 
-    <div v-if="errorMessage" class="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-      <AlertCircle class="w-4 h-4 text-rose-600 shrink-0" />
+    <div v-if="errorMessage" class="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2">
+      <AlertCircle class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
       <span>{{ errorMessage }}</span>
     </div>
 
-    <div v-if="successMessage" class="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-      <CheckCircle class="w-4 h-4 text-emerald-600 shrink-0" />
+    <div v-if="successMessage" class="p-3 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs flex items-center gap-2">
+      <CheckCircle class="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
       <span>{{ successMessage }}</span>
     </div>
 
     <!-- Global Parameters Bar (Period & Delimiter) -->
-    <div class="bg-white border border-slate-200 p-4 grid grid-cols-1 md:grid-cols-4 gap-3 items-end">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
       <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1 flex items-center gap-1.5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
           <Calendar class="w-3.5 h-3.5 text-slate-400" />
           Дата начала (UTC)
         </label>
         <input
           v-model="dateFrom"
           type="date"
-          class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+          class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
         />
       </div>
 
       <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1 flex items-center gap-1.5">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
           <Calendar class="w-3.5 h-3.5 text-slate-400" />
           Дата окончания (UTC)
         </label>
         <input
           v-model="dateTo"
           type="date"
-          class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+          class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
         />
       </div>
 
       <div>
-        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+        <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
           Разделитель CSV
         </label>
         <select
           v-model="delimiter"
-          class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+          class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
         >
           <option value=";">Точка с запятой «;» (Excel RU, UTF-8 с BOM)</option>
           <option value=",">Запятая «,» (Международный стандарт)</option>
         </select>
       </div>
 
-      <div class="text-[11px] text-slate-500 font-mono">
-        Период: <span class="font-bold text-slate-800">{{ dateFrom || 'начало' }}</span> &rarr; <span class="font-bold text-slate-800">{{ dateTo || 'конец' }}</span>
+      <div class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+        Период: <span class="font-bold text-slate-800 dark:text-slate-100">{{ dateFrom || 'начало' }}</span> &rarr; <span class="font-bold text-slate-800 dark:text-slate-100">{{ dateTo || 'конец' }}</span>
       </div>
     </div>
 
     <!-- TAB 1: PRE-CONFIGURED TEMPLATES VIEW -->
     <div v-if="activeTab === 'templates'" class="space-y-6">
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         <!-- Template Selection List (1 col) -->
-        <div class="bg-white border border-slate-200 p-5 space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-800">
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2 mb-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
               Шаблоны в системе
             </span>
-            <span class="text-xs font-mono text-slate-400">Всего: {{ templates.length }}</span>
+            <span class="text-xs font-mono text-slate-400 dark:text-slate-500">Всего: {{ templates.length }}</span>
           </div>
 
           <div class="space-y-2">
@@ -458,19 +458,21 @@ onMounted(() => {
               @click="selectedTemplateId = t.id"
               class="p-3 border cursor-pointer transition-colors"
               :class="selectedTemplateId === t.id
-                ? 'border-slate-900 bg-slate-100'
-                : 'border-slate-200 bg-slate-50 hover:bg-slate-100/70'"
+                ? 'border-slate-900 dark:border-blue-500 bg-slate-100 dark:bg-slate-800'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 hover:bg-slate-100/70 dark:hover:bg-slate-800/80'"
             >
-              <div class="flex items-center justify-between">
-                <span class="text-xs font-semibold text-slate-900">{{ t.name }}</span>
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-semibold text-slate-900 dark:text-slate-100">{{ t.name }}</span>
                 <span
-                  class="text-[9px] font-mono uppercase px-1 py-0.5 border"
-                  :class="t.is_system ? 'border-slate-300 bg-white text-slate-600' : 'border-blue-300 bg-blue-50 text-blue-700'"
+                  class="text-[9px] font-mono uppercase px-1 py-0.5 border shrink-0"
+                  :class="t.is_system
+                    ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'
+                    : 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'"
                 >
                   {{ t.is_system ? 'System' : 'Custom' }}
                 </span>
               </div>
-              <p class="text-[11px] text-slate-500 mt-1 line-clamp-2">
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
                 {{ t.description || 'Без описания' }}
               </p>
             </div>
@@ -478,14 +480,14 @@ onMounted(() => {
         </div>
 
         <!-- Selected Template Inspector & Export Card (2 cols) -->
-        <div class="md:col-span-2 bg-white border border-slate-200 p-6 flex flex-col justify-between">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 flex flex-col justify-between gap-6">
           <div v-if="templates.find(t => t.id === selectedTemplateId)" class="space-y-4">
-            <div class="border-b border-slate-200 pb-3 flex items-center justify-between">
+            <div class="border-b border-slate-200 dark:border-slate-800 pb-3 flex items-start justify-between gap-3">
               <div>
-                <h3 class="text-base font-bold text-slate-900">
+                <h3 class="text-base font-bold text-slate-900 dark:text-slate-100">
                   {{ templates.find(t => t.id === selectedTemplateId)?.name }}
                 </h3>
-                <p class="text-xs text-slate-500 mt-0.5">
+                <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                   {{ templates.find(t => t.id === selectedTemplateId)?.description }}
                 </p>
               </div>
@@ -496,28 +498,28 @@ onMounted(() => {
                 type="button"
                 @click="deleteTemplate(templates.find(t => t.id === selectedTemplateId)!)"
                 title="Удалить пользовательский шаблон"
-                class="p-1.5 text-rose-500 hover:text-rose-700 border border-slate-200 hover:border-rose-300 transition-colors"
+                class="p-1.5 text-rose-500 dark:text-rose-400 hover:text-rose-700 border border-slate-200 dark:border-slate-700 hover:border-rose-300 transition-colors shrink-0"
               >
                 <Trash2 class="w-4 h-4" />
               </button>
             </div>
 
             <!-- Parameters Grid -->
-            <div class="grid grid-cols-2 gap-4 text-xs">
-              <div class="p-3 bg-slate-50 border border-slate-200">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs">
+              <div class="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                 <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1">
                   Группировка данных
                 </span>
-                <span class="font-bold text-slate-800">
+                <span class="font-bold text-slate-800 dark:text-slate-100">
                   {{ templates.find(t => t.id === selectedTemplateId)?.config.group_by || 'Общий итог (без группировки)' }}
                 </span>
               </div>
 
-              <div class="p-3 bg-slate-50 border border-slate-200">
+              <div class="p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                 <span class="text-[10px] font-mono uppercase tracking-wider text-slate-400 block mb-1">
                   Период по умолчанию
                 </span>
-                <span class="font-bold text-slate-800 font-mono">
+                <span class="font-bold text-slate-800 dark:text-slate-100 font-mono">
                   {{ templates.find(t => t.id === selectedTemplateId)?.config.default_period_days || 30 }} дней
                 </span>
               </div>
@@ -525,14 +527,14 @@ onMounted(() => {
 
             <!-- Metrics list -->
             <div>
-              <span class="text-xs font-semibold uppercase tracking-wider text-slate-700 block mb-2">
+              <span class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 block mb-2">
                 Включенные метрики отчета:
               </span>
               <div class="flex flex-wrap gap-1.5">
                 <span
                   v-for="m in templates.find(t => t.id === selectedTemplateId)?.config.metrics"
                   :key="m"
-                  class="text-[11px] font-mono px-2 py-0.5 border border-slate-300 bg-slate-100 text-slate-800"
+                  class="text-[11px] font-mono px-2 py-0.5 border border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200"
                 >
                   {{ availableMetrics.find(item => item.id === m)?.label || m }}
                 </span>
@@ -541,8 +543,8 @@ onMounted(() => {
           </div>
 
           <!-- Export CSV Action Button -->
-          <div class="pt-6 border-t border-slate-200 flex items-center justify-between">
-            <span class="text-xs text-slate-500 font-mono">
+          <div class="pt-4 sm:pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <span class="text-xs text-slate-500 dark:text-slate-400 font-mono">
               Формат: CSV ({{ delimiter === ';' ? 'точка с запятой' : 'запятая' }}), UTF-8 с BOM
             </span>
 
@@ -550,7 +552,7 @@ onMounted(() => {
               type="button"
               @click="exportTemplateCsv"
               :disabled="isExporting || !selectedTemplateId"
-              class="px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors disabled:opacity-50"
+              class="w-full sm:w-auto justify-center px-5 py-2.5 bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-2 transition-colors disabled:opacity-50"
             >
               <Download class="w-4 h-4" />
               <span>{{ isExporting ? 'Формирование CSV...' : 'Скачать сформированный CSV' }}</span>
@@ -562,39 +564,39 @@ onMounted(() => {
 
     <!-- TAB 2: AD-HOC REPORT BUILDER VIEW -->
     <div v-else class="space-y-6">
-      <div class="bg-white border border-slate-200 p-6 space-y-6">
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-6 space-y-6">
         <!-- Template Meta Inputs -->
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-slate-200 pb-5">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               Название отчета *
             </label>
             <input
               v-model="customReportName"
               type="text"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
 
           <div>
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               Описание / комментарий
             </label>
             <input
               v-model="customReportDesc"
               type="text"
               placeholder="Для оперативного анализа эффективности филиалов"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>
         </div>
 
         <!-- 1. Metrics Checkbox Grid -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 mb-2">
             1. Выберите метрики для включения в отчёт (колонки)
           </label>
-          <div class="grid grid-cols-2 md:grid-cols-4 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-2">
             <button
               v-for="m in availableMetrics"
               :key="m.id"
@@ -602,21 +604,21 @@ onMounted(() => {
               @click="toggleMetric(m.id)"
               class="p-2 text-left border text-xs flex items-center justify-between transition-colors"
               :class="selectedMetrics.includes(m.id)
-                ? 'border-slate-900 bg-slate-100 text-slate-900 font-semibold'
-                : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100/70'"
+                ? 'border-slate-900 dark:border-blue-500 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800'"
             >
               <span>{{ m.label }}</span>
-              <Check v-if="selectedMetrics.includes(m.id)" class="w-3.5 h-3.5 text-slate-900 shrink-0" />
+              <Check v-if="selectedMetrics.includes(m.id)" class="w-3.5 h-3.5 text-slate-900 dark:text-blue-400 shrink-0" />
             </button>
           </div>
         </div>
 
         <!-- 2. Group By Selector -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 mb-2">
             2. Уровень группировки строк
           </label>
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2">
             <button
               v-for="g in availableGroupings"
               :key="g.id"
@@ -624,8 +626,8 @@ onMounted(() => {
               @click="selectedGroupBy = g.id"
               class="p-2 text-left border text-xs transition-colors"
               :class="selectedGroupBy === g.id
-                ? 'border-slate-900 bg-slate-100 text-slate-900 font-semibold'
-                : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-slate-100/70'"
+                ? 'border-slate-900 dark:border-blue-500 bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white font-semibold'
+                : 'border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/40 text-slate-600 dark:text-slate-300 hover:bg-slate-100/70 dark:hover:bg-slate-800'"
             >
               {{ g.label }}
             </button>
@@ -634,7 +636,7 @@ onMounted(() => {
 
         <!-- 3. Status Filters -->
         <div>
-          <label class="block text-xs font-bold uppercase tracking-wider text-slate-800 mb-2">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 mb-2">
             3. Фильтр по статусам заказов (опционально)
           </label>
           <div class="flex flex-wrap gap-2">
@@ -645,8 +647,8 @@ onMounted(() => {
               @click="toggleStatus(s)"
               class="px-2.5 py-1 text-xs border font-mono transition-colors"
               :class="selectedStatuses.includes(s)
-                ? 'border-slate-900 bg-slate-900 text-white'
-                : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100'"
+                ? 'border-slate-900 dark:border-blue-600 bg-slate-900 dark:bg-blue-600 text-white'
+                : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'"
             >
               {{ s }}
             </button>
@@ -654,13 +656,13 @@ onMounted(() => {
         </div>
 
         <!-- Action Bar: Preview / Export / Save -->
-        <div class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3">
-          <div class="flex items-center gap-2">
+        <div class="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
             <button
               type="button"
               @click="runPreview"
               :disabled="isPreviewing"
-              class="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              class="justify-center px-4 py-2 bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors disabled:opacity-50"
             >
               <Table class="w-3.5 h-3.5" />
               <span>{{ isPreviewing ? 'Расчет...' : 'Предпросмотр данных' }}</span>
@@ -670,7 +672,7 @@ onMounted(() => {
               type="button"
               @click="exportAdhocCsv"
               :disabled="isExporting"
-              class="px-4 py-2 bg-white border border-slate-300 hover:border-slate-800 text-slate-800 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors disabled:opacity-50"
+              class="justify-center px-4 py-2 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 hover:border-slate-800 dark:hover:border-slate-500 text-slate-800 dark:text-slate-100 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors disabled:opacity-50"
             >
               <Download class="w-3.5 h-3.5" />
               <span>Скачать CSV</span>
@@ -681,7 +683,7 @@ onMounted(() => {
             type="button"
             @click="saveAsTemplate"
             :disabled="isSavingTemplate || authStore.isDriver"
-            class="px-4 py-2 bg-slate-100 hover:bg-slate-200 border border-slate-300 text-slate-700 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors disabled:opacity-50"
+            class="justify-center px-4 py-2 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold uppercase tracking-wider flex items-center gap-1.5 transition-colors disabled:opacity-50"
           >
             <Plus class="w-3.5 h-3.5" />
             <span>Сохранить в шаблоны</span>
@@ -690,13 +692,13 @@ onMounted(() => {
       </div>
 
       <!-- Live Data Preview Table (if generated) -->
-      <div v-if="previewResult" class="bg-white border border-slate-200">
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+      <div v-if="previewResult" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+        <div class="px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
             <Table class="w-4 h-4 text-slate-400" />
             Предпросмотр структуры данных
           </h3>
-          <span class="text-[11px] font-mono text-slate-500">
+          <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">
             Строк: {{ previewResult.rows.length }} | Колонок: {{ previewResult.columns.length }}
           </span>
         </div>
@@ -711,7 +713,7 @@ onMounted(() => {
               </tr>
             </thead>
             <tbody>
-              <tr v-for="(row, idx) in previewResult.rows" :key="idx" class="hover:bg-slate-50/70 transition-colors">
+              <tr v-for="(row, idx) in previewResult.rows" :key="idx" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
                 <td v-for="col in previewResult.columns" :key="col" class="font-mono text-xs whitespace-nowrap">
                   {{ row[col] !== null && row[col] !== undefined ? row[col] : '—' }}
                 </td>

@@ -188,26 +188,26 @@ onMounted(() => {
 </script>
 
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4 sm:space-y-6">
     <!-- Header -->
-    <div class="border-b border-slate-200 pb-4 flex items-center justify-between">
+    <div class="border-b border-slate-200 dark:border-slate-800 pb-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
       <div>
-        <h2 class="text-lg font-bold text-slate-900 tracking-tight">Анализ зон спроса и оптимизация сети (K-Means)</h2>
-        <p class="text-xs text-slate-500">
+        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-slate-100 tracking-tight">Анализ зон спроса и оптимизация сети (K-Means)</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">
           Машинное обучение для группировки геокоординат доставок, поиск центроидов спроса и аудит филиальной сети
         </p>
       </div>
 
-      <div class="flex items-center gap-2">
-        <span class="text-xs font-mono px-2.5 py-1 bg-slate-100 border border-slate-200 text-slate-700">
+      <div class="flex items-center gap-2 shrink-0">
+        <span class="text-xs font-mono px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
           k = {{ nClusters }} кластеров
         </span>
       </div>
     </div>
 
     <!-- Date Validation Warning -->
-    <div v-if="dateValidationError" class="p-3 bg-amber-50 border border-amber-200 text-amber-800 text-xs flex items-center gap-2">
-      <AlertCircle class="w-4 h-4 text-amber-600 shrink-0" />
+    <div v-if="dateValidationError" class="p-3 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-xs flex items-center gap-2">
+      <AlertCircle class="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
       <div>
         <span class="font-bold">Ошибка периода: </span>
         <span>{{ dateValidationError }}</span>
@@ -215,16 +215,16 @@ onMounted(() => {
     </div>
 
     <!-- Error Alert -->
-    <div v-if="errorMessage" class="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
-      <AlertCircle class="w-4 h-4 text-rose-600 shrink-0" />
+    <div v-if="errorMessage" class="p-3 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs flex items-center gap-2">
+      <AlertCircle class="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
       <span>{{ errorMessage }}</span>
     </div>
 
     <!-- Controls Card -->
-    <div class="bg-white border border-slate-200 p-5 space-y-4">
-      <div class="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-4">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
             Количество кластеров (k: 2..20)
           </label>
           <input
@@ -232,31 +232,31 @@ onMounted(() => {
             type="number"
             min="2"
             max="20"
-            class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+            class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1 flex items-center gap-1.5">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
             <Calendar class="w-3.5 h-3.5 text-slate-400" />
             Период от (UTC)
           </label>
           <input
             v-model="dateFrom"
             type="date"
-            class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+            class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
           />
         </div>
 
         <div>
-          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 mb-1 flex items-center gap-1.5">
+          <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1.5">
             <Calendar class="w-3.5 h-3.5 text-slate-400" />
             Период до (UTC)
           </label>
           <input
             v-model="dateTo"
             type="date"
-            class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 border border-slate-300 focus:bg-white focus:outline-none focus:border-slate-800"
+            class="w-full px-3 py-1.5 text-xs font-mono bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
           />
         </div>
 
@@ -264,7 +264,7 @@ onMounted(() => {
           type="button"
           @click="runAnalysis"
           :disabled="isLoading"
-          class="w-full py-2 px-4 bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+          class="w-full py-2 px-4 bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-semibold uppercase tracking-wider flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
         >
           <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
           <span>{{ isLoading ? 'Кластеризация...' : 'Пересчитать кластеры' }}</span>
@@ -272,26 +272,26 @@ onMounted(() => {
       </div>
 
       <!-- Quick Date Range Selector -->
-      <div class="flex items-center gap-2 pt-2 border-t border-slate-100 text-xs">
+      <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
         <span class="text-slate-400 font-mono text-[11px] uppercase">Быстрый период:</span>
         <button
           type="button"
           @click="setDateRange(null)"
-          class="px-2 py-0.5 border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px]"
+          class="px-2 py-0.5 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px]"
         >
           За всё время
         </button>
         <button
           type="button"
           @click="setDateRange(30)"
-          class="px-2 py-0.5 border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px]"
+          class="px-2 py-0.5 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px]"
         >
           Последние 30 дней
         </button>
         <button
           type="button"
           @click="setDateRange(7)"
-          class="px-2 py-0.5 border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 text-[11px]"
+          class="px-2 py-0.5 border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px]"
         >
           Последние 7 дней
         </button>
@@ -299,44 +299,44 @@ onMounted(() => {
     </div>
 
     <!-- ML Recommendation Verdict Banner -->
-    <div v-if="analysisResult" class="bg-white border border-slate-200 p-5 space-y-2">
-      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+    <div v-if="analysisResult" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-2">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 border-b border-slate-100 dark:border-slate-800 pb-2">
         <div class="flex items-center gap-2">
           <Sparkles class="w-4 h-4 text-amber-500" />
-          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100">
             Заключение алгоритма машинного обучения
           </h3>
         </div>
-        <span class="text-xs font-mono text-slate-500">
-          Заказов в выборке: <strong class="text-slate-900">{{ analysisResult.orders_count }}</strong>
+        <span class="text-xs font-mono text-slate-500 dark:text-slate-400">
+          Заказов в выборке: <strong class="text-slate-900 dark:text-slate-100">{{ analysisResult.orders_count }}</strong>
         </span>
       </div>
-      <p class="text-xs text-slate-700 leading-relaxed">
+      <p class="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
         {{ analysisResult.recommendation }}
       </p>
     </div>
 
     <!-- Folium Heatmap Frame -->
     <div
-      class="bg-white border border-slate-200 transition-all"
-      :class="{ 'fixed inset-4 z-50 shadow-2xl flex flex-col': isFullscreen }"
+      class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition-all"
+      :class="{ 'fixed inset-2 sm:inset-4 z-50 shadow-2xl flex flex-col': isFullscreen }"
     >
-      <div class="px-5 py-3 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-800">
+      <div class="px-4 sm:px-5 py-3 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2 bg-slate-50 dark:bg-slate-800/60">
+        <div class="flex flex-wrap items-center gap-2 min-w-0">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 truncate">
             Тепловая карта заказов и центроиды спроса (Folium HeatMap)
           </span>
-          <span class="text-[10px] font-mono px-1.5 py-0.5 border border-slate-200 bg-white text-slate-600">
+          <span class="hidden sm:inline text-[10px] font-mono px-1.5 py-0.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300">
             Scikit-Learn K-Means
           </span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <button
             type="button"
             @click="runAnalysis"
             title="Обновить карту"
-            class="p-1.5 border border-slate-300 hover:bg-slate-200 text-slate-700 transition-colors"
+            class="p-1.5 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
           >
             <RefreshCw class="w-3.5 h-3.5" :class="{ 'animate-spin': isLoading }" />
           </button>
@@ -344,7 +344,7 @@ onMounted(() => {
             type="button"
             @click="isFullscreen = !isFullscreen"
             :title="isFullscreen ? 'Свернуть' : 'Развернуть на весь экран'"
-            class="p-1.5 border border-slate-300 hover:bg-slate-200 text-slate-700 transition-colors"
+            class="p-1.5 border border-slate-300 dark:border-slate-700 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
           >
             <Minimize2 v-if="isFullscreen" class="w-3.5 h-3.5" />
             <Maximize2 v-else class="w-3.5 h-3.5" />
@@ -352,35 +352,35 @@ onMounted(() => {
         </div>
       </div>
 
-      <div class="w-full bg-slate-100 flex-1 min-h-[500px]" :class="{ 'h-[560px]': !isFullscreen }">
+      <div class="w-full bg-slate-100 dark:bg-slate-950 flex-1 min-h-[360px] sm:min-h-[500px]" :class="{ 'h-[360px] sm:h-[480px] lg:h-[560px]': !isFullscreen }">
         <iframe
           v-if="mapHtml"
           :srcdoc="mapHtml"
           class="w-full h-full border-0"
           title="Тепловая карта спроса и филиалы"
         ></iframe>
-        <div v-else class="w-full h-full flex items-center justify-center text-xs text-slate-500 p-6 text-center">
+        <div v-else class="w-full h-full flex items-center justify-center text-xs text-slate-500 dark:text-slate-400 p-6 text-center">
           {{ isLoading ? 'Построение тепловой карты спроса (K-Means)...' : (errorMessage || 'Тепловая карта ещё не загружена') }}
         </div>
       </div>
 
-      <div class="px-5 py-2.5 border-t border-slate-200 bg-white text-[11px] text-slate-500 flex items-center justify-between">
+      <div class="px-4 sm:px-5 py-2.5 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-[11px] text-slate-500 dark:text-slate-400 flex flex-col sm:flex-row sm:items-center justify-between gap-1">
         <span class="flex items-center gap-2">
-          <Flame class="w-3.5 h-3.5 text-rose-500" />
-          Градиент тепла: плотность заказов | Звёзды: центроиды кластеров K-Means | Синие маркеры: филиалы сети
+          <Flame class="w-3.5 h-3.5 text-rose-500 shrink-0" />
+          Градиент тепла: плотность заказов | Маркеры: центроиды кластеров K-Means и действующие филиалы
         </span>
-        <span class="font-mono text-slate-400">Folium.plugins.HeatMap</span>
+        <span class="font-mono text-slate-400 dark:text-slate-500">Folium.plugins.HeatMap</span>
       </div>
     </div>
 
     <!-- Detailed Clusters Table -->
-    <div v-if="analysisResult?.clusters" class="bg-white border border-slate-200">
-      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
-        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 flex items-center gap-2">
+    <div v-if="analysisResult?.clusters" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
+      <div class="px-4 sm:px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-100 flex items-center gap-2">
           <MapPin class="w-4 h-4 text-slate-400" />
           Детализация зон спроса и вердикты по филиалам
         </h3>
-        <span class="text-[11px] font-mono text-slate-500">Кластеров: {{ analysisResult.clusters.length }}</span>
+        <span class="text-[11px] font-mono text-slate-500 dark:text-slate-400">Кластеров: {{ analysisResult.clusters.length }}</span>
       </div>
 
       <div class="overflow-x-auto">
@@ -388,44 +388,44 @@ onMounted(() => {
           <thead>
             <tr>
               <th class="w-20">Кластер</th>
-              <th>Координаты центроида</th>
-              <th class="w-28">Заказов</th>
-              <th class="w-28">Доля спроса</th>
-              <th>Ближайший филиал</th>
-              <th class="w-32">Расстояние</th>
-              <th class="w-48 text-right">Вердикт системы</th>
+              <th class="whitespace-nowrap">Координаты центроида</th>
+              <th class="w-28 whitespace-nowrap">Заказов</th>
+              <th class="w-28 whitespace-nowrap">Доля спроса</th>
+              <th class="min-w-[160px]">Ближайший филиал</th>
+              <th class="w-32 whitespace-nowrap">Расстояние</th>
+              <th class="w-48 text-right whitespace-nowrap">Вердикт системы</th>
             </tr>
           </thead>
           <tbody>
-            <tr v-for="c in analysisResult.clusters" :key="c.cluster_id" class="hover:bg-slate-50/70 transition-colors">
-              <td class="font-mono text-xs text-slate-600 font-bold">#{{ c.cluster_id }}</td>
-              <td class="font-mono text-xs text-slate-700">
+            <tr v-for="c in analysisResult.clusters" :key="c.cluster_id" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
+              <td class="font-mono text-xs text-slate-600 dark:text-slate-400 font-bold">#{{ c.cluster_id }}</td>
+              <td class="font-mono text-xs text-slate-700 dark:text-slate-300 whitespace-nowrap">
                 {{ c.centroid.lat.toFixed(4) }}, {{ c.centroid.lon.toFixed(4) }}
               </td>
-              <td class="font-mono text-xs font-semibold text-slate-900">{{ c.orders_count }}</td>
-              <td class="font-mono text-xs text-slate-600">{{ c.share_pct }}%</td>
-              <td class="text-xs text-slate-800">
+              <td class="font-mono text-xs font-semibold text-slate-900 dark:text-slate-100">{{ c.orders_count }}</td>
+              <td class="font-mono text-xs text-slate-600 dark:text-slate-300">{{ c.share_pct }}%</td>
+              <td class="text-xs text-slate-800 dark:text-slate-200">
                 {{ c.nearest_branch ? c.nearest_branch.name : '— (нет поблизости)' }}
               </td>
-              <td class="font-mono text-xs text-slate-600">
+              <td class="font-mono text-xs text-slate-600 dark:text-slate-300 whitespace-nowrap">
                 {{ c.nearest_branch ? `${c.nearest_branch.distance_km} км` : '—' }}
               </td>
-              <td class="text-right">
+              <td class="text-right whitespace-nowrap">
                 <span
                   class="font-mono text-[10px] uppercase px-2 py-0.5 border font-semibold inline-flex items-center gap-1"
                   :class="{
-                    'border-emerald-300 bg-emerald-50 text-emerald-800': c.verdict === 'Филиал рентабелен',
-                    'border-blue-300 bg-blue-50 text-blue-800': c.verdict.toLowerCase().includes('открыть'),
-                    'border-rose-300 bg-rose-50 text-rose-800': c.verdict.toLowerCase().includes('закрыть'),
-                    'border-slate-300 bg-slate-50 text-slate-700':
+                    'border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300': c.verdict === 'Филиал рентабелен',
+                    'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300': c.verdict.toLowerCase().includes('открыть'),
+                    'border-rose-300 dark:border-rose-700 bg-rose-50 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300': c.verdict.toLowerCase().includes('закрыть'),
+                    'border-slate-300 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300':
                       c.verdict !== 'Филиал рентабелен' &&
                       !c.verdict.toLowerCase().includes('открыть') &&
                       !c.verdict.toLowerCase().includes('закрыть'),
                   }"
                 >
-                  <CheckCircle v-if="c.verdict === 'Филиал рентабелен'" class="w-3 h-3 text-emerald-600" />
-                  <Sparkles v-else-if="c.verdict.toLowerCase().includes('открыть')" class="w-3 h-3 text-blue-600" />
-                  <AlertTriangle v-else class="w-3 h-3 text-rose-600" />
+                  <CheckCircle v-if="c.verdict === 'Филиал рентабелен'" class="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                  <Sparkles v-else-if="c.verdict.toLowerCase().includes('открыть')" class="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                  <AlertTriangle v-else class="w-3 h-3 text-rose-600 dark:text-rose-400" />
                   {{ c.verdict }}
                 </span>
               </td>
