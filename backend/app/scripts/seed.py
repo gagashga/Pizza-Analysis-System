@@ -150,7 +150,11 @@ def ensure_orders_csv(data_dir: Path) -> Path:
     if not needs_generate:
         try:
             existing_dates = pd.read_csv(csv_path, usecols=["order_time"])["order_time"]
-            if existing_dates.empty or str(existing_dates.max()) < "2026-12-01":
+            if (
+                existing_dates.empty
+                or len(existing_dates) < 4300
+                or str(existing_dates.max()) < "2026-12-09"
+            ):
                 needs_generate = True
         except Exception:
             needs_generate = True

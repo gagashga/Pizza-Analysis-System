@@ -101,6 +101,19 @@ def test_generate_orders_covers_through_december() -> None:
     assert timestamps.max() >= pd.Timestamp("2026-12-10")
 
 
+def test_generate_orders_default_balanced_daily_rate() -> None:
+    """Генератор по умолчанию сохраняет ровную суточную нагрузку без провала после 30.10."""
+    generate_orders(seed=42)
+    base_dir = Path(__file__).resolve().parents[2]
+    df = pd.read_csv(base_dir / "data" / "synthetic_orders.csv")
+    timestamps = pd.to_datetime(df["order_time"])
+    cutoff = pd.Timestamp("2026-10-31")
+    oct_rate = (timestamps < cutoff).sum() / 30
+    post_oct_days = max(1, (timestamps.max().normalize() - cutoff).days + 1)
+    post_rate = (timestamps >= cutoff).sum() / post_oct_days
+    assert abs(oct_rate - post_rate) / oct_rate < 0.20
+
+
 # ============================================================================
 # 2. ТЕСТЫ КЛАСТЕРИЗАЦИИ K-MEANS: KMeansAnalyzer.analyze_demand()
 # ============================================================================

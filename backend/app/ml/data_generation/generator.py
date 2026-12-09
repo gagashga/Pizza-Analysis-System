@@ -6,7 +6,7 @@ import numpy as np
 import pandas as pd
 
 
-def generate_orders(num_orders=3000, seed=42):
+def generate_orders(num_orders=None, seed=42):
     random.seed(seed)
     np.random.seed(seed)
 
@@ -31,18 +31,34 @@ def generate_orders(num_orders=3000, seed=42):
     data = []
 
     start_time = datetime(2026, 10, 1)
+    oct_end_time = datetime(2026, 10, 31)
     end_date = max(date(2026, 12, 10), date.today())
     end_time = datetime.combine(end_date, datetime.max.time()).replace(microsecond=0)
-    total_minutes = int((end_time - start_time).total_seconds() // 60)
 
-    for i in range(num_orders):
+    oct_minutes = int((oct_end_time - start_time).total_seconds() // 60)
+    total_minutes = int((end_time - start_time).total_seconds() // 60)
+    post_oct_days = (end_date - date(2026, 10, 30)).days
+    post_oct_extra = round(post_oct_days * (1000 / 30))
+
+    default_mode = num_orders is None
+    effective_total = 3000 + post_oct_extra if default_mode else num_orders
+
+    for i in range(effective_total):
         center = random.choices(demand_centers, weights=center_weights, k=1)[0]
         client_lat = center[0] + random.uniform(-0.015, 0.015)
         client_lon = center[1] + random.uniform(-0.020, 0.020)
 
         branch_id = random.choice(branches)
         driver_id = random.choice(drivers)
-        order_time = start_time + timedelta(minutes=random.randint(0, total_minutes))
+
+        if default_mode and i < 1000:
+            order_time = start_time + timedelta(minutes=random.randint(0, oct_minutes))
+        elif default_mode and i >= 3000:
+            order_time = oct_end_time + timedelta(
+                minutes=random.randint(0, total_minutes - oct_minutes)
+            )
+        else:
+            order_time = start_time + timedelta(minutes=random.randint(0, total_minutes))
 
         status = random.choices(statuses, weights=[0.9, 0.1], k=1)[0]
         delivery_time = random.randint(15, 60) if status == "Delivered" else None
@@ -72,7 +88,7 @@ def generate_orders(num_orders=3000, seed=42):
 
     file_path = os.path.join(data_dir, "synthetic_orders.csv")
     df.to_csv(file_path, index=False)
-    print(f"Сгенерировано {num_orders} заказов. Файл сохранен: {file_path}")
+    print(f"Сгенерировано {effective_total} заказов. Файл сохранен: {file_path}")
 
 
 if __name__ == "__main__":
