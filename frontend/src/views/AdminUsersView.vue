@@ -336,7 +336,7 @@ onMounted(() => {
               <td class="text-xs text-slate-500 dark:text-slate-400 font-mono">{{ u.email || '—' }}</td>
               <td>
                 <span
-                  class="font-mono text-[10px] uppercase px-1.5 py-0.5 border"
+                  class="inline-flex items-center justify-center w-20 font-mono text-[10px] uppercase px-1.5 py-0.5 border text-center"
                   :class="{
                     'border-amber-500 dark:border-amber-400 bg-amber-300 dark:bg-amber-400 text-amber-950 font-semibold': u.role === 'admin',
                     'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300': u.role === 'manager',
@@ -374,7 +374,7 @@ onMounted(() => {
                     ? 'border-rose-300 dark:border-rose-800 text-rose-700 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60'
                     : 'border-emerald-300 dark:border-emerald-800 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60'"
                 >
-                  {{ u.is_active ? 'Блок' : 'Вкл' }}
+                  {{ u.is_active ? 'Искл.' : 'Вкл' }}
                 </button>
               </td>
             </tr>
