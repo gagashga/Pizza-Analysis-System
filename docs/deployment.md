@@ -44,8 +44,7 @@ nano .env
 - `VPS_HOST` — IP или DNS-имя VPS;
 - `VPS_USER` — непривилегированный пользователь деплоя;
 - `VPS_PATH` — абсолютный путь, например `/opt/pizza-analysis`;
-- `VPS_SSH_KEY` — приватный ключ Ed25519;
-- `VPS_KNOWN_HOSTS` — строка `known_hosts`, полученная доверенным способом.
+- `VPS_SSH_KEY` — приватный ключ Ed25519.
 
 Если SSH работает не на порту 22, добавьте environment variable `VPS_PORT`.
 
