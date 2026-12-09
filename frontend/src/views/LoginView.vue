@@ -169,7 +169,7 @@ async function onSubmit() {
 
         <div>
           <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-            Пароль (min 8 символов) *
+            Пароль (минимум 8 символов) *
           </label>
           <input
             v-model="password"

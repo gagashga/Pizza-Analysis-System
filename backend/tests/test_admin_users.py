@@ -211,3 +211,25 @@ def test_driver_link(client: TestClient, db_session: Session, headers) -> None:
     assert response.json()["driver_id"] == free.id
     response = client.patch(f"{URL}/{user_id}", json={"driver_id": None}, headers=headers)
     assert response.json()["driver_id"] is None
+
+
+def test_driver_auto_created_for_driver_role(
+    client: TestClient, db_session: Session, headers
+) -> None:
+    response = client.post(
+        URL,
+        json={
+            "username": "auto_drv",
+            "password": "password1",
+            "role": "driver",
+            "full_name": "Иван Курьер",
+        },
+        headers=headers,
+    )
+    assert response.status_code == 201, response.text
+    created = response.json()
+    assert created["driver_id"] is not None
+    driver = db_session.get(Driver, created["driver_id"])
+    assert driver is not None
+    assert driver.full_name == "Иван Курьер"
+    assert driver.user_id == created["id"]

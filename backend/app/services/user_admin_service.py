@@ -96,6 +96,8 @@ class UserAdminService:
         self.users.add(user)
         if data.driver_id is not None:
             self._link_driver(user, data.driver_id)
+        elif data.role == UserRole.DRIVER:
+            self._create_driver_for_user(user)
         self._commit()
         return user
 
@@ -135,6 +137,8 @@ class UserAdminService:
         elif new_role != UserRole.DRIVER:
             # Сменили роль с driver — запись водителя отвязывается
             self._unlink_driver(user)
+        elif user.driver is None:
+            self._create_driver_for_user(user)
         self._commit()
         return user
 
@@ -181,6 +185,14 @@ class UserAdminService:
         if current is not None and current.id != driver.id:
             current.user = None
         driver.user = user
+
+    def _create_driver_for_user(self, user: User) -> Driver:
+        driver = Driver(
+            full_name=user.full_name or user.username,
+            user=user,
+            is_active=user.is_active,
+        )
+        return self.drivers.add(driver)
 
     def _unlink_driver(self, user: User) -> None:
         if user.driver is not None:

@@ -80,7 +80,72 @@ const availableGroupings: { id: ReportGroupBy | ''; label: string }[] = [
   { id: 'weekday', label: 'По дням недели (Пн..Вс)' },
 ]
 
-const availableStatuses: OrderStatusName[] = ['Delivered', 'InDelivery', 'Pending', 'Canceled']
+const availableStatuses: { id: OrderStatusName; label: string }[] = [
+  { id: 'Delivered', label: 'Доставлен' },
+  { id: 'InDelivery', label: 'В доставке' },
+  { id: 'Pending', label: 'Ожидает' },
+  { id: 'Canceled', label: 'Отменён' },
+]
+
+const statusLabels: Record<string, string> = {
+  Delivered: 'Доставлен',
+  InDelivery: 'В доставке',
+  Pending: 'Ожидает',
+  Canceled: 'Отменён',
+}
+
+const groupingLabels: Record<string, string> = {
+  branch: 'По филиалам',
+  driver: 'По водителям',
+  status: 'По статусу заказа',
+  day: 'По дням',
+  hour: 'По часам',
+  week: 'По неделям',
+  hour_of_day: 'По часу суток (0..23)',
+  weekday: 'По дням недели (Пн..Вс)',
+}
+
+const columnLabels: Record<string, string> = {
+  branch_id: 'ID филиала',
+  branch_name: 'Филиал',
+  driver_id: 'ID водителя',
+  driver_name: 'Водитель',
+  status: 'Статус',
+  hour: 'Час (UTC)',
+  day: 'День (UTC)',
+  week: 'Неделя с (UTC)',
+  hour_of_day: 'Час суток (UTC)',
+  weekday: 'День недели',
+  orders: 'Всего заказов',
+  delivered: 'Доставлено',
+  canceled: 'Отменено',
+  cancel_rate: 'Доля отмен',
+  avg_delivery_minutes: 'Ср. время доставки (мин)',
+  median_delivery_minutes: 'Медиана доставки (мин)',
+  p90_delivery_minutes: '90-й перцентиль P90 (мин)',
+}
+
+const weekdayLabels = ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс']
+
+function formatGroupBy(groupBy: ReportGroupBy | null | undefined): string {
+  if (!groupBy) return 'Общий итог (без группировки)'
+  return groupingLabels[groupBy] || groupBy
+}
+
+function formatColumnName(col: string): string {
+  return columnLabels[col] || col
+}
+
+function formatCellValue(col: string, val: unknown): string {
+  if (val === null || val === undefined) return '—'
+  if (col === 'status' && typeof val === 'string') {
+    return statusLabels[val] || val
+  }
+  if (col === 'weekday' && typeof val === 'number') {
+    return weekdayLabels[val] || String(val)
+  }
+  return String(val)
+}
 
 const errorMessage = ref('')
 const successMessage = ref('')
@@ -253,7 +318,7 @@ async function exportAdhocCsv() {
     })
 
     if (!response.ok) {
-      throw new Error('Ошибка экспорта ad-hoc CSV')
+      throw new Error('Ошибка экспорта отчета в CSV')
     }
 
     const blob = await response.blob()
@@ -371,7 +436,7 @@ onMounted(() => {
           :class="activeTab === 'builder' ? 'bg-slate-900 dark:bg-blue-600 text-white' : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'"
         >
           <Sliders class="w-3.5 h-3.5 shrink-0" />
-          <span>Конструктор (Ad-hoc)</span>
+          <span>Конструктор отчетов</span>
         </button>
       </div>
     </div>
@@ -469,7 +534,7 @@ onMounted(() => {
                     ? 'border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'
                     : 'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300'"
                 >
-                  {{ t.is_system ? 'System' : 'Custom' }}
+                  {{ t.is_system ? 'Системный' : 'Свой' }}
                 </span>
               </div>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1 line-clamp-2">
@@ -511,7 +576,7 @@ onMounted(() => {
                   Группировка данных
                 </span>
                 <span class="font-bold text-slate-800 dark:text-slate-100">
-                  {{ templates.find(t => t.id === selectedTemplateId)?.config.group_by || 'Общий итог (без группировки)' }}
+                  {{ formatGroupBy(templates.find(t => t.id === selectedTemplateId)?.config.group_by) }}
                 </span>
               </div>
 
@@ -642,15 +707,15 @@ onMounted(() => {
           <div class="flex flex-wrap gap-2">
             <button
               v-for="s in availableStatuses"
-              :key="s"
+              :key="s.id"
               type="button"
-              @click="toggleStatus(s)"
-              class="px-2.5 py-1 text-xs border font-mono transition-colors"
-              :class="selectedStatuses.includes(s)
+              @click="toggleStatus(s.id)"
+              class="px-2.5 py-1 text-xs border transition-colors"
+              :class="selectedStatuses.includes(s.id)
                 ? 'border-slate-900 dark:border-blue-600 bg-slate-900 dark:bg-blue-600 text-white'
                 : 'border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700'"
             >
-              {{ s }}
+              {{ s.label }}
             </button>
           </div>
         </div>
@@ -708,14 +773,14 @@ onMounted(() => {
             <thead>
               <tr>
                 <th v-for="col in previewResult.columns" :key="col" class="whitespace-nowrap">
-                  {{ col }}
+                  {{ formatColumnName(col) }}
                 </th>
               </tr>
             </thead>
             <tbody>
               <tr v-for="(row, idx) in previewResult.rows" :key="idx" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/50 transition-colors">
                 <td v-for="col in previewResult.columns" :key="col" class="font-mono text-xs whitespace-nowrap">
-                  {{ row[col] !== null && row[col] !== undefined ? row[col] : '—' }}
+                  {{ formatCellValue(col, row[col]) }}
                 </td>
               </tr>
             </tbody>

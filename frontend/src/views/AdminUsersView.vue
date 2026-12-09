@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { apiRequest } from '@/api/client'
 import type { User, Role, UsersListResponse } from '@/types'
 import {
@@ -31,10 +31,15 @@ const showCreateModal = ref(false)
 const isCreating = ref(false)
 const newUsername = ref('')
 const newPassword = ref('')
+const newPasswordConfirm = ref('')
 const newFullName = ref('')
 const newEmail = ref('')
 const newRole = ref<Role>('driver')
-const newDriverId = ref<number | null>(null)
+const createFormError = ref('')
+
+const passwordsMismatch = computed(
+  () => newPasswordConfirm.value.length > 0 && newPassword.value !== newPasswordConfirm.value
+)
 
 // Edit User Modal state
 const showEditModal = ref(false)
@@ -44,7 +49,6 @@ const editRole = ref<Role>('driver')
 const editFullName = ref('')
 const editEmail = ref('')
 const editPassword = ref('')
-const editDriverId = ref<number | null>(null)
 
 async function loadUsers() {
   isLoading.value = true
@@ -76,9 +80,19 @@ async function loadUsers() {
   }
 }
 
+function openCreateModal() {
+  resetCreateForm()
+  showCreateModal.value = true
+}
+
 async function createUser() {
   if (!newUsername.value || !newPassword.value) return
+  if (newPassword.value !== newPasswordConfirm.value) {
+    createFormError.value = 'Пароли не совпадают'
+    return
+  }
   isCreating.value = true
+  createFormError.value = ''
   errorMessage.value = ''
   try {
     const payload: Record<string, any> = {
@@ -88,7 +102,6 @@ async function createUser() {
       full_name: newFullName.value.trim() || null,
       email: newEmail.value.trim() || null,
       is_active: true,
-      driver_id: newRole.value === 'driver' ? newDriverId.value : null,
     }
 
     await apiRequest('/admin/users', {
@@ -101,7 +114,7 @@ async function createUser() {
     resetCreateForm()
     await loadUsers()
   } catch (err: any) {
-    errorMessage.value = err.message || 'Ошибка создания пользователя'
+    createFormError.value = err.message || 'Ошибка создания пользователя'
   } finally {
     isCreating.value = false
   }
@@ -113,7 +126,6 @@ function openEditModal(u: User) {
   editFullName.value = u.full_name || ''
   editEmail.value = u.email || ''
   editPassword.value = ''
-  editDriverId.value = u.driver_id
   showEditModal.value = true
 }
 
@@ -126,7 +138,6 @@ async function saveEditUser() {
       role: editRole.value,
       full_name: editFullName.value.trim() || null,
       email: editEmail.value.trim() || null,
-      driver_id: editRole.value === 'driver' ? editDriverId.value : null,
     }
 
     if (editPassword.value.trim()) {
@@ -171,10 +182,11 @@ async function toggleActive(u: User) {
 function resetCreateForm() {
   newUsername.value = ''
   newPassword.value = ''
+  newPasswordConfirm.value = ''
   newFullName.value = ''
   newEmail.value = ''
   newRole.value = 'driver'
-  newDriverId.value = null
+  createFormError.value = ''
 }
 
 function nextPage() {
@@ -208,7 +220,7 @@ onMounted(() => {
       </div>
       <button
         type="button"
-        @click="showCreateModal = true"
+        @click="openCreateModal"
         class="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3 py-2 sm:py-1.5 bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-500 text-white text-xs font-semibold uppercase tracking-wider transition-colors shrink-0"
       >
         <UserPlus class="w-3.5 h-3.5" />
@@ -312,7 +324,6 @@ onMounted(() => {
               <th class="min-w-[140px]">ФИО</th>
               <th>Email</th>
               <th class="w-28">Роль</th>
-              <th class="w-24 whitespace-nowrap">Водитель ID</th>
               <th class="w-28">Статус</th>
               <th class="w-40 text-right">Действия</th>
             </tr>
@@ -327,7 +338,7 @@ onMounted(() => {
                 <span
                   class="font-mono text-[10px] uppercase px-1.5 py-0.5 border"
                   :class="{
-                    'border-slate-800 dark:border-slate-600 bg-slate-900 dark:bg-slate-700 text-white': u.role === 'admin',
+                    'border-amber-500 dark:border-amber-400 bg-amber-300 dark:bg-amber-400 text-amber-950 font-semibold': u.role === 'admin',
                     'border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300': u.role === 'manager',
                     'border-purple-300 dark:border-purple-700 bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300': u.role === 'executive',
                     'border-slate-300 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300': u.role === 'driver',
@@ -335,9 +346,6 @@ onMounted(() => {
                 >
                   {{ u.role }}
                 </span>
-              </td>
-              <td class="font-mono text-xs text-slate-500 dark:text-slate-400">
-                {{ u.driver_id ? `#${u.driver_id}` : '—' }}
               </td>
               <td class="whitespace-nowrap">
                 <span
@@ -419,6 +427,14 @@ onMounted(() => {
         </div>
 
         <form @submit.prevent="createUser" class="space-y-4">
+          <div
+            v-if="createFormError || passwordsMismatch"
+            class="p-2.5 bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2"
+          >
+            <AlertCircle class="w-4 h-4 shrink-0" />
+            <span>{{ passwordsMismatch ? 'Пароли не совпадают' : createFormError }}</span>
+          </div>
+
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               Логин (username) *
@@ -433,15 +449,36 @@ onMounted(() => {
 
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-              Пароль (min 8 символов) *
+              Пароль (минимум 8 символов) *
             </label>
             <input
               v-model="newPassword"
+              @input="createFormError = ''"
               type="password"
               required
               minlength="8"
               class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
+              Повторите пароль *
+            </label>
+            <input
+              v-model="newPasswordConfirm"
+              @input="createFormError = ''"
+              type="password"
+              required
+              minlength="8"
+              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border focus:bg-white dark:focus:bg-slate-800 focus:outline-none"
+              :class="passwordsMismatch
+                ? 'border-rose-500 dark:border-rose-500 focus:border-rose-600 dark:focus:border-rose-400'
+                : 'border-slate-300 dark:border-slate-700 focus:border-slate-800 dark:focus:border-blue-500'"
+            />
+            <p v-if="passwordsMismatch" class="mt-1 text-[11px] text-rose-600 dark:text-rose-400">
+              Пароли не совпадают
+            </p>
           </div>
 
           <div>
@@ -457,18 +494,6 @@ onMounted(() => {
               <option value="executive">executive (Руководство)</option>
               <option value="admin">admin (Администратор)</option>
             </select>
-          </div>
-
-          <div v-if="newRole === 'driver'">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-              ID записи водителя (driver_id)
-            </label>
-            <input
-              v-model.number="newDriverId"
-              type="number"
-              placeholder="1 ... 20"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
-            />
           </div>
 
           <div>
@@ -544,18 +569,6 @@ onMounted(() => {
             </select>
           </div>
 
-          <div v-if="editRole === 'driver'">
-            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
-              Привязка к водителю (driver_id)
-            </label>
-            <input
-              v-model.number="editDriverId"
-              type="number"
-              placeholder="ID записи водителя (null — отвязать)"
-              class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
-            />
-          </div>
-
           <div>
             <label class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1">
               ФИО сотрудника
@@ -587,7 +600,7 @@ onMounted(() => {
               v-model="editPassword"
               type="password"
               minlength="8"
-              placeholder="Новый пароль (min 8 символов)"
+              placeholder="Новый пароль (минимум 8 символов)"
               class="w-full px-3 py-1.5 text-xs bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 border border-slate-300 dark:border-slate-700 focus:bg-white dark:focus:bg-slate-800 focus:outline-none focus:border-slate-800 dark:focus:border-blue-500"
             />
           </div>

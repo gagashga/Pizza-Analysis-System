@@ -111,19 +111,14 @@ function handleLogout() {
               NewFastPizza
             </div>
           </div>
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] font-mono uppercase bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 px-1.5 py-0.5 border border-slate-200 dark:border-slate-700">
-              v0.1
-            </span>
-            <button
-              type="button"
-              @click="isSidebarOpen = false"
-              aria-label="Закрыть меню"
-              class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 md:hidden"
-            >
-              <X class="w-4 h-4" />
-            </button>
-          </div>
+          <button
+            type="button"
+            @click="isSidebarOpen = false"
+            aria-label="Закрыть меню"
+            class="p-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 md:hidden"
+          >
+            <X class="w-4 h-4" />
+          </button>
         </div>
 
         <!-- Navigation Links -->
@@ -164,7 +159,7 @@ function handleLogout() {
             type="button"
             @click="handleLogout"
             title="Выйти из системы"
-            class="p-1.5 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-white dark:hover:bg-slate-800 border border-transparent hover:border-slate-200 dark:hover:border-slate-700 transition-colors"
+            class="p-1.5 bg-transparent border-0 text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
           >
             <LogOut class="w-4 h-4" />
           </button>
@@ -190,25 +185,25 @@ function handleLogout() {
           </h1>
         </div>
 
-        <div class="flex items-center gap-2 sm:gap-3 text-xs shrink-0">
-          <!-- Status pill -->
-          <div class="hidden sm:flex items-center gap-2 px-2.5 py-1 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
+        <div class="flex items-center gap-3 sm:gap-5 text-xs shrink-0">
+          <!-- Status indicator -->
+          <div class="hidden sm:flex items-center gap-2 text-slate-600 dark:text-slate-300">
             <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
             <span class="font-mono text-[11px]">API: Online</span>
           </div>
 
           <!-- Role switcher selector -->
-          <div class="flex items-center gap-1 sm:gap-1.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 px-1.5 sm:px-2 py-0.5">
+          <div class="flex items-center gap-1 sm:gap-1.5">
             <span class="hidden sm:inline text-[10px] uppercase font-mono text-slate-400">Роль:</span>
             <select
               :value="authStore.role"
               @change="(e) => authStore.setDemoUser((e.target as HTMLSelectElement).value as any)"
-              class="font-mono text-[11px] uppercase tracking-wider text-slate-800 dark:text-slate-100 bg-transparent focus:outline-none cursor-pointer"
+              class="font-mono text-[11px] uppercase tracking-wider text-slate-800 dark:text-slate-100 bg-transparent border-0 focus:outline-none cursor-pointer"
             >
-              <option value="admin" class="dark:bg-slate-900">admin</option>
-              <option value="manager" class="dark:bg-slate-900">manager</option>
-              <option value="executive" class="dark:bg-slate-900">executive</option>
-              <option value="driver" class="dark:bg-slate-900">driver</option>
+              <option value="admin" class="bg-white dark:bg-slate-900">admin</option>
+              <option value="manager" class="bg-white dark:bg-slate-900">manager</option>
+              <option value="executive" class="bg-white dark:bg-slate-900">executive</option>
+              <option value="driver" class="bg-white dark:bg-slate-900">driver</option>
             </select>
           </div>
 
@@ -218,7 +213,7 @@ function handleLogout() {
             @click="themeStore.toggleTheme"
             :title="themeStore.isDark ? 'Переключить на светлую тему' : 'Переключить на тёмную тему'"
             :aria-label="themeStore.isDark ? 'Светлая тема' : 'Тёмная тема'"
-            class="p-1.5 border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-amber-300 transition-colors"
+            class="p-1 bg-transparent border-0 text-slate-600 hover:text-slate-900 dark:text-amber-300 dark:hover:text-amber-200 transition-colors"
           >
             <Sun v-if="themeStore.isDark" class="w-4 h-4" />
             <Moon v-else class="w-4 h-4" />
