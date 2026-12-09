@@ -69,6 +69,7 @@ jobs:
           VPS_USER: ${{ secrets.VPS_USER }}
           VPS_PATH: ${{ secrets.VPS_PATH }}
           VPS_PORT: ${{ vars.VPS_PORT || '22' }}
+          ENV_FILE: ${{ secrets.ENV_FILE }}
           REPOSITORY_URL: https://github.com/${{ github.repository }}.git
         run: |
           for var in VPS_HOST VPS_USER VPS_PATH; do
@@ -77,17 +78,22 @@ jobs:
               exit 1
             fi
           done
+          ENV_FILE_B64=""
+          if [ -n "$ENV_FILE" ]; then
+            ENV_FILE_B64="$(printf '%s\n' "$ENV_FILE" | tr -d '\r' | base64 -w 0)"
+          fi
           ssh -p "$VPS_PORT" \
             -i ~/.ssh/id_ed25519 \
             -o IdentitiesOnly=yes \
             -o StrictHostKeyChecking=no \
             -o UserKnownHostsFile=/dev/null \
             "$VPS_USER@$VPS_HOST" \
-            bash -s -- "$REPOSITORY_URL" "$VPS_PATH" <<'REMOTE'
+            bash -s -- "$REPOSITORY_URL" "$VPS_PATH" "$ENV_FILE_B64" <<'REMOTE'
           set -eu
 
           REPOSITORY_URL="$1"
           VPS_PATH="$2"
+          ENV_FILE_B64="${3:-}"
 
           case "$VPS_PATH" in
             /*) ;;
@@ -104,10 +110,14 @@ jobs:
           git checkout main
           git pull --ff-only origin main
 
-          test -f .env || {
-            echo "Missing $VPS_PATH/.env; create it from .env.example" >&2
+          if [ -n "$ENV_FILE_B64" ]; then
+            printf '%s' "$ENV_FILE_B64" | base64 -d > .env.tmp
+            chmod 600 .env.tmp
+            mv -f .env.tmp .env
+          elif [ ! -f .env ]; then
+            echo "Missing $VPS_PATH/.env and secrets.ENV_FILE is not set" >&2
             exit 1
-          }
+          fi
 
           docker compose --env-file .env up --detach --build --remove-orphans
           docker compose --env-file .env ps
