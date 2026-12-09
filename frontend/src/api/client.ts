@@ -29,10 +29,11 @@ export async function apiRequest<T>(
 
   if (!response.ok) {
     let errorDetail: unknown = null
+    const rawText = await response.text()
     try {
-      errorDetail = await response.json()
+      errorDetail = rawText ? JSON.parse(rawText) : null
     } catch {
-      errorDetail = await response.text()
+      errorDetail = rawText
     }
 
     if (response.status === 401) {

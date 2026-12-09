@@ -7,7 +7,7 @@ from folium.plugins import HeatMap
 from backend.app.ml.services.kmeans_service import KMeansAnalyzer
 
 base_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "..")
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")
 )
 
 
@@ -127,11 +127,14 @@ class ClustersMapGenerator:
                 icon=folium.Icon(color=marker_color, icon=icon_name),
             ).add_to(m)
 
-        # 6. Сохраняем результат в папку data
-        data_dir = os.path.join(base_dir, "data")
-        os.makedirs(data_dir, exist_ok=True)
-
-        file_path = os.path.join(data_dir, output_filename)
+        # 6. Сохраняем результат (в переданный абсолютный путь или в папку data)
+        if os.path.isabs(output_filename):
+            file_path = output_filename
+            os.makedirs(os.path.dirname(file_path), exist_ok=True)
+        else:
+            data_dir = os.path.join(base_dir, "data")
+            os.makedirs(data_dir, exist_ok=True)
+            file_path = os.path.join(data_dir, output_filename)
         m.save(file_path)
 
         return file_path

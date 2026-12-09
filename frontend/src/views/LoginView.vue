@@ -3,7 +3,6 @@ import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useThemeStore } from '@/stores/theme'
-import type { Role } from '@/types'
 import { ShieldCheck, ArrowRight, UserPlus, LogIn, Sun, Moon } from 'lucide-vue-next'
 
 const router = useRouter()
@@ -35,7 +34,7 @@ async function onSubmit() {
   try {
     if (mode.value === 'login') {
       await authStore.login(username.value, password.value)
-      router.push('/dashboard')
+      router.push(authStore.role === 'driver' ? '/map/driver' : '/dashboard')
     } else {
       await authStore.register({
         username: username.value,
@@ -51,15 +50,6 @@ async function onSubmit() {
     errorMessage.value = err.message || 'Ошибка запроса. Проверьте правильность введённых данных.'
   } finally {
     isSubmitting.value = false
-  }
-}
-
-function handleDemoLogin(role: Role) {
-  authStore.setDemoUser(role)
-  if (role === 'driver') {
-    router.push('/map/driver')
-  } else {
-    router.push('/dashboard')
   }
 }
 </script>
@@ -200,44 +190,6 @@ function handleDemoLogin(role: Role) {
           <ArrowRight v-if="!isSubmitting" class="w-4 h-4" />
         </button>
       </form>
-
-      <!-- Quick Role Fill / Demo Testing -->
-      <div class="mt-8 pt-5 border-t border-slate-200 dark:border-slate-800">
-        <div class="text-[10px] font-mono uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2 flex items-center justify-between">
-          <span>Тестовый вход по ролям:</span>
-          <span>DEV MODE</span>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-          <button
-            type="button"
-            @click="handleDemoLogin('admin')"
-            class="py-1.5 sm:py-1 text-[11px] font-mono border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 uppercase transition-colors"
-          >
-            admin
-          </button>
-          <button
-            type="button"
-            @click="handleDemoLogin('manager')"
-            class="py-1.5 sm:py-1 text-[11px] font-mono border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 uppercase transition-colors"
-          >
-            manager
-          </button>
-          <button
-            type="button"
-            @click="handleDemoLogin('executive')"
-            class="py-1.5 sm:py-1 text-[11px] font-mono border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 uppercase transition-colors"
-          >
-            exec
-          </button>
-          <button
-            type="button"
-            @click="handleDemoLogin('driver')"
-            class="py-1.5 sm:py-1 text-[11px] font-mono border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 uppercase transition-colors"
-          >
-            driver
-          </button>
-        </div>
-      </div>
 
       <!-- Corporate Footer Note -->
       <div class="mt-6 pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500">

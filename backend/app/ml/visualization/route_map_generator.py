@@ -11,7 +11,7 @@ from backend.app.ml.services.routing_service import RoutingService
 from backend.app.repositories.order import OrderRepository
 
 base_dir = os.path.abspath(
-    os.path.join(os.path.dirname(__file__), "..", "..", "..", "..", "..")
+    os.path.join(os.path.dirname(__file__), "..", "..", "..", "..")
 )
 
 
@@ -166,11 +166,14 @@ class MapGenerator:
             icon=folium.Icon(color="green", icon="flag"),
         ).add_to(m)
 
-        # Сохранение файла
-        data_dir = os.path.join(base_dir, "data")
-        os.makedirs(data_dir, exist_ok=True)
-
-        file_path = os.path.join(data_dir, output_filename)
+        # Сохранение файла (в переданный абсолютный путь или в папку data)
+        if os.path.isabs(output_filename):
+            file_path = output_filename
+            os.makedirs(os.path.dirname(file_path), exist_ok=True)
+        else:
+            data_dir = os.path.join(base_dir, "data")
+            os.makedirs(data_dir, exist_ok=True)
+            file_path = os.path.join(data_dir, output_filename)
         m.save(file_path)
 
         return file_path
