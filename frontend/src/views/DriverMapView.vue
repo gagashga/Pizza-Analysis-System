@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, onMounted } from 'vue'
 import { apiRequest } from '@/api/client'
 import type { DriverRecommendation } from '@/types'
 import {
@@ -21,7 +21,7 @@ const lat = ref(56.3269)
 const lon = ref(44.0059)
 const isLoading = ref(false)
 const recommendation = ref<DriverRecommendation | null>(null)
-const mapUrl = ref<string>('/api/v1/recommendations/driver/map?lat=56.3269&lon=44.0059')
+const mapHtml = ref<string>('')
 const errorMessage = ref('')
 const isFullscreen = ref(false)
 const isGraphLoadingNotice = ref(false)
@@ -59,18 +59,40 @@ function requestGpsLocation() {
   )
 }
 
+function normalizeDriverRecommendation(raw: any): DriverRecommendation {
+  if (raw && raw.recommended_branch) return raw as DriverRecommendation
+  const routeCoords: [number, number][] = Array.isArray(raw?.route) ? raw.route : []
+  const lastPoint = routeCoords[routeCoords.length - 1]
+  return {
+    driver_location: { lat: lat.value, lon: lon.value },
+    recommended_branch: {
+      id: Number(raw?.branch_id ?? 0),
+      name: String(raw?.branch_name ?? 'Филиал'),
+      lat: Number(lastPoint?.[0] ?? lat.value),
+      lon: Number(lastPoint?.[1] ?? lon.value),
+      current_queue: Number(raw?.queue_size ?? 0),
+    },
+    estimated_travel_time_minutes: Number(raw?.travel_time_minutes ?? 0),
+    effective_score: Number(raw?.score ?? 0),
+    route_coordinates: routeCoords,
+    elapsed_ms: Number(raw?.elapsed_ms ?? 0),
+  }
+}
+
 async function calculateRoute() {
   isLoading.value = true
   errorMessage.value = ''
   isGraphLoadingNotice.value = false
 
   try {
-    const data = await apiRequest<DriverRecommendation>(
-      `/recommendations/driver?lat=${lat.value}&lon=${lon.value}`
-    )
-    recommendation.value = data
-    mapUrl.value = `/api/v1/recommendations/driver/map?lat=${lat.value}&lon=${lon.value}&t=${Date.now()}`
+    const [raw, html] = await Promise.all([
+      apiRequest<any>(`/recommendations/driver?lat=${lat.value}&lon=${lon.value}`),
+      apiRequest<string>(`/recommendations/driver/map?lat=${lat.value}&lon=${lon.value}`),
+    ])
+    recommendation.value = normalizeDriverRecommendation(raw)
+    mapHtml.value = html
   } catch (err: any) {
+    mapHtml.value = ''
     if (err.status === 503) {
       isGraphLoadingNotice.value = true
       errorMessage.value = 'Граф дорог инициализируется сервером (HTTP 503 Retry-After). Пожалуйста, подождите несколько секунд.'
@@ -105,6 +127,10 @@ async function calculateRoute() {
     isLoading.value = false
   }
 }
+
+onMounted(() => {
+  calculateRoute()
+})
 </script>
 
 <template>
@@ -294,10 +320,14 @@ async function calculateRoute() {
 
       <div class="w-full bg-slate-100 flex-1 min-h-[500px]" :class="{ 'h-[540px]': !isFullscreen }">
         <iframe
-          :src="mapUrl"
+          v-if="mapHtml"
+          :srcdoc="mapHtml"
           class="w-full h-full border-0"
           title="Интерактивная карта маршрута"
         ></iframe>
+        <div v-else class="w-full h-full flex items-center justify-center text-xs text-slate-500 p-6 text-center">
+          {{ isLoading ? 'Загрузка и построение интерактивной карты маршрута...' : (errorMessage || 'Нажмите «Рассчитать маршрут», чтобы загрузить карту') }}
+        </div>
       </div>
 
       <div class="px-5 py-2.5 border-t border-slate-200 bg-white text-[11px] text-slate-500 flex items-center justify-between">

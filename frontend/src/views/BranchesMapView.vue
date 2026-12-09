@@ -24,7 +24,7 @@ const dateValidationError = ref('')
 const isFullscreen = ref(false)
 
 const analysisResult = ref<BranchRecommendationResponse | null>(null)
-const mapUrl = ref<string>('/api/v1/recommendations/branches/map?n_clusters=7')
+const mapHtml = ref<string>('')
 
 function setDateRange(days: number | null) {
   if (days === null) {
@@ -106,6 +106,41 @@ function setFallbackData() {
   }
 }
 
+function normalizeBranchRecommendations(raw: any): BranchRecommendationResponse {
+  if (raw && Array.isArray(raw.clusters)) return raw as BranchRecommendationResponse
+  const zones: any[] = Array.isArray(raw?.zones) ? raw.zones : []
+  const totalOrders = Number(raw?.orders_count ?? 0) || zones.reduce((sum, z) => sum + Number(z?.order_count ?? 0), 0)
+  const clusters = zones.map((z) => {
+    const ordersCount = Number(z?.order_count ?? 0)
+    const sharePct = totalOrders > 0 ? Number(((ordersCount / totalOrders) * 100).toFixed(1)) : 0
+    return {
+      cluster_id: Number(z?.zone_id ?? 0),
+      centroid: { lat: Number(z?.center_lat ?? 0), lon: Number(z?.center_lon ?? 0) },
+      orders_count: ordersCount,
+      share_pct: sharePct,
+      nearest_branch: z?.nearest_branch_name
+        ? {
+            id: Number(z?.nearest_branch_id ?? 0),
+            name: String(z.nearest_branch_name),
+            distance_km: Number(z?.distance_to_branch_km ?? 0),
+          }
+        : null,
+      verdict: String(z?.recommendation ?? 'Спрос низкий'),
+    }
+  })
+  const openCount = clusters.filter((c) => c.verdict.toLowerCase().includes('открыть')).length
+  const closeCount = clusters.filter((c) => c.verdict.toLowerCase().includes('закрыть')).length
+  return {
+    n_clusters: Number(raw?.n_clusters ?? clusters.length),
+    orders_count: totalOrders,
+    clusters,
+    recommendation: String(
+      raw?.recommendation ??
+        `Проанализировано ${totalOrders} доставленных заказов в ${clusters.length} кластерах: зон с рекомендацией открытия — ${openCount}, кандидатов на закрытие — ${closeCount}.`
+    ),
+  }
+}
+
 async function runAnalysis() {
   if (dateValidationError.value) return
   isLoading.value = true
@@ -118,10 +153,14 @@ async function runAnalysis() {
 
     const query = params.toString() ? `?${params.toString()}` : ''
 
-    const data = await apiRequest<BranchRecommendationResponse>(`/recommendations/branches${query}`)
-    analysisResult.value = data
-    mapUrl.value = `/api/v1/recommendations/branches/map${query}${query ? '&' : '?'}t=${Date.now()}`
+    const [raw, html] = await Promise.all([
+      apiRequest<any>(`/recommendations/branches${query}`),
+      apiRequest<string>(`/recommendations/branches/map${query}`),
+    ])
+    analysisResult.value = normalizeBranchRecommendations(raw)
+    mapHtml.value = html
   } catch (err: any) {
+    mapHtml.value = ''
     if (err.status === 422) {
       errorMessage.value = err.message || 'Число доставленных заказов меньше количества запрашиваемых кластеров (k).'
     } else {
@@ -315,10 +354,14 @@ onMounted(() => {
 
       <div class="w-full bg-slate-100 flex-1 min-h-[500px]" :class="{ 'h-[560px]': !isFullscreen }">
         <iframe
-          :src="mapUrl"
+          v-if="mapHtml"
+          :srcdoc="mapHtml"
           class="w-full h-full border-0"
           title="Тепловая карта спроса и филиалы"
         ></iframe>
+        <div v-else class="w-full h-full flex items-center justify-center text-xs text-slate-500 p-6 text-center">
+          {{ isLoading ? 'Построение тепловой карты спроса (K-Means)...' : (errorMessage || 'Тепловая карта ещё не загружена') }}
+        </div>
       </div>
 
       <div class="px-5 py-2.5 border-t border-slate-200 bg-white text-[11px] text-slate-500 flex items-center justify-between">
@@ -372,12 +415,16 @@ onMounted(() => {
                   class="font-mono text-[10px] uppercase px-2 py-0.5 border font-semibold inline-flex items-center gap-1"
                   :class="{
                     'border-emerald-300 bg-emerald-50 text-emerald-800': c.verdict === 'Филиал рентабелен',
-                    'border-blue-300 bg-blue-50 text-blue-800': c.verdict === 'Рекомендуется открыть филиал',
-                    'border-rose-300 bg-rose-50 text-rose-800': c.verdict === 'Кандидат на закрытие',
+                    'border-blue-300 bg-blue-50 text-blue-800': c.verdict.toLowerCase().includes('открыть'),
+                    'border-rose-300 bg-rose-50 text-rose-800': c.verdict.toLowerCase().includes('закрыть'),
+                    'border-slate-300 bg-slate-50 text-slate-700':
+                      c.verdict !== 'Филиал рентабелен' &&
+                      !c.verdict.toLowerCase().includes('открыть') &&
+                      !c.verdict.toLowerCase().includes('закрыть'),
                   }"
                 >
                   <CheckCircle v-if="c.verdict === 'Филиал рентабелен'" class="w-3 h-3 text-emerald-600" />
-                  <Sparkles v-else-if="c.verdict === 'Рекомендуется открыть филиал'" class="w-3 h-3 text-blue-600" />
+                  <Sparkles v-else-if="c.verdict.toLowerCase().includes('открыть')" class="w-3 h-3 text-blue-600" />
                   <AlertTriangle v-else class="w-3 h-3 text-rose-600" />
                   {{ c.verdict }}
                 </span>
