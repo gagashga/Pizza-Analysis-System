@@ -282,7 +282,7 @@ async function runPreview() {
     errorMessage.value = err.message || 'Ошибка генерации предпросмотра'
     // Fallback preview for offline demonstration
     previewResult.value = {
-      period: { date_from: dateFrom.value || '2026-10-01', date_to: dateTo.value || '2026-11-01' },
+      period: { date_from: dateFrom.value || '2026-11-10', date_to: dateTo.value || '2026-12-10' },
       columns: ['Группировка', 'Всего заказов', 'Доставлено', 'Отменено', 'Ср. время (мин)'],
       rows: [
         { 'Группировка': 'Филиал «Центр»', 'Всего заказов': 310, 'Доставлено': 295, 'Отменено': 15, 'Ср. время (мин)': 23.4 },

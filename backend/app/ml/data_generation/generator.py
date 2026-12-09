@@ -1,12 +1,12 @@
 import os
 import random
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 
 import numpy as np
 import pandas as pd
 
 
-def generate_orders(num_orders=1000, seed=42):
+def generate_orders(num_orders=3000, seed=42):
     random.seed(seed)
     np.random.seed(seed)
 
@@ -31,6 +31,9 @@ def generate_orders(num_orders=1000, seed=42):
     data = []
 
     start_time = datetime(2026, 10, 1)
+    end_date = max(date(2026, 12, 10), date.today())
+    end_time = datetime.combine(end_date, datetime.max.time()).replace(microsecond=0)
+    total_minutes = int((end_time - start_time).total_seconds() // 60)
 
     for i in range(num_orders):
         center = random.choices(demand_centers, weights=center_weights, k=1)[0]
@@ -39,7 +42,7 @@ def generate_orders(num_orders=1000, seed=42):
 
         branch_id = random.choice(branches)
         driver_id = random.choice(drivers)
-        order_time = start_time + timedelta(minutes=random.randint(0, 43200))
+        order_time = start_time + timedelta(minutes=random.randint(0, total_minutes))
 
         status = random.choices(statuses, weights=[0.9, 0.1], k=1)[0]
         delivery_time = random.randint(15, 60) if status == "Delivered" else None

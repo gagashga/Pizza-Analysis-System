@@ -13,6 +13,7 @@
 """
 
 import math
+import shutil
 from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import NamedTuple
@@ -143,16 +144,26 @@ def seed_orders(
 
 
 def ensure_orders_csv(data_dir: Path) -> Path:
-    """Путь к CSV с заказами; если файла нет — генерирует его ML-генератором."""
+    """Путь к CSV с заказами; генерирует или обновляет, если данные не доходят до декабря."""
     csv_path = data_dir / "synthetic_orders.csv"
-    if not csv_path.exists():
+    needs_generate = not csv_path.exists()
+    if not needs_generate:
+        try:
+            existing_dates = pd.read_csv(csv_path, usecols=["order_time"])["order_time"]
+            if existing_dates.empty or str(existing_dates.max()) < "2026-12-01":
+                needs_generate = True
+        except Exception:
+            needs_generate = True
+
+    if needs_generate:
         from backend.app.ml.data_generation.generator import generate_orders
 
         generate_orders()
-        # Генератор пишет в <корень>/data; если DATA_DIR переопределён — берём оттуда
+        # Генератор пишет в <корень>/data; если DATA_DIR переопределён — копируем туда
         generated = BASE_DIR / "data" / "synthetic_orders.csv"
-        if not csv_path.exists() and generated.exists():
-            return generated
+        if generated.exists() and csv_path.resolve() != generated.resolve():
+            csv_path.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(generated, csv_path)
     return csv_path
 
 

@@ -93,6 +93,14 @@ def test_generate_orders_empty_or_small() -> None:
     assert df.iloc[0]["order_id"] == "ORD-0001"
 
 
+def test_generate_orders_covers_through_december() -> None:
+    """Генератор покрывает диапазон с 1 октября до 10 декабря 2026 года и позже."""
+    df = _run_generator(num_orders=500, seed=42)
+    timestamps = pd.to_datetime(df["order_time"])
+    assert timestamps.min() >= pd.Timestamp("2026-10-01")
+    assert timestamps.max() >= pd.Timestamp("2026-12-10")
+
+
 # ============================================================================
 # 2. ТЕСТЫ КЛАСТЕРИЗАЦИИ K-MEANS: KMeansAnalyzer.analyze_demand()
 # ============================================================================

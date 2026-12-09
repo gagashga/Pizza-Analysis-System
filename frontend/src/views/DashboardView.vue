@@ -107,13 +107,13 @@ function setFallbackData() {
     period: { date_from: null, date_to: null, branch_ids: null },
     granularity: 'day',
     points: [
-      { period_start: '2026-10-25T00:00:00Z', orders: 165, delivered: 155, canceled: 10, cancel_rate: 0.06, avg_delivery_minutes: 26.5 },
-      { period_start: '2026-10-26T00:00:00Z', orders: 180, delivered: 172, canceled: 8, cancel_rate: 0.044, avg_delivery_minutes: 25.8 },
-      { period_start: '2026-10-27T00:00:00Z', orders: 195, delivered: 184, canceled: 11, cancel_rate: 0.056, avg_delivery_minutes: 27.2 },
-      { period_start: '2026-10-28T00:00:00Z', orders: 210, delivered: 198, canceled: 12, cancel_rate: 0.057, avg_delivery_minutes: 28.4 },
-      { period_start: '2026-10-29T00:00:00Z', orders: 230, delivered: 215, canceled: 15, cancel_rate: 0.065, avg_delivery_minutes: 29.1 },
-      { period_start: '2026-10-30T00:00:00Z', orders: 240, delivered: 226, canceled: 14, cancel_rate: 0.058, avg_delivery_minutes: 28.0 },
-      { period_start: '2026-10-31T00:00:00Z', orders: 200, delivered: 185, canceled: 15, cancel_rate: 0.075, avg_delivery_minutes: 27.9 },
+      { period_start: '2026-12-04T00:00:00Z', orders: 165, delivered: 155, canceled: 10, cancel_rate: 0.06, avg_delivery_minutes: 26.5 },
+      { period_start: '2026-12-05T00:00:00Z', orders: 180, delivered: 172, canceled: 8, cancel_rate: 0.044, avg_delivery_minutes: 25.8 },
+      { period_start: '2026-12-06T00:00:00Z', orders: 195, delivered: 184, canceled: 11, cancel_rate: 0.056, avg_delivery_minutes: 27.2 },
+      { period_start: '2026-12-07T00:00:00Z', orders: 210, delivered: 198, canceled: 12, cancel_rate: 0.057, avg_delivery_minutes: 28.4 },
+      { period_start: '2026-12-08T00:00:00Z', orders: 230, delivered: 215, canceled: 15, cancel_rate: 0.065, avg_delivery_minutes: 29.1 },
+      { period_start: '2026-12-09T00:00:00Z', orders: 240, delivered: 226, canceled: 14, cancel_rate: 0.058, avg_delivery_minutes: 28.0 },
+      { period_start: '2026-12-10T00:00:00Z', orders: 200, delivered: 185, canceled: 15, cancel_rate: 0.075, avg_delivery_minutes: 27.9 },
     ],
   }
 }
